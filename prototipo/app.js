@@ -49,8 +49,21 @@ function moreBar(){
  const t=matched.length;$('#more').hidden=t<=shown;$('#moreinfo').textContent='Mostrando '+Math.min(shown,t)+' de '+t+' productos'
 }
 // keep=true preserves the "load more" count (e.g. when toggling a like)
+// Mobile filters: the "Filtros" button folds categories and sorting into a panel
+const filtersMQ=matchMedia('(max-width:760px)')
+function setFilters(open){
+ const p=$('#filterpanel');p.classList.toggle('open',open);$('#filterbtn').setAttribute('aria-expanded',String(open))
+ p.inert=filtersMQ.matches&&!open
+}
+function syncFilters(){
+ const n=(cat!=='Todo')+(order!=='popular'),c=$('#fcount')
+ c.textContent=n;c.hidden=!n
+ $('#filterbtn').setAttribute('aria-label',n?`Filtros: ${n} ${n===1?'activo':'activos'}`:'Filtros')
+ $('#sortchips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.val===order)))
+}
 function showGrid(keep){
  if(!keep)shown=PAGE
+ syncFilters()
  let q=plain($('#q').value.trim())
  const match=list.filter(p=>!subIds.has(p.n)&&(!favOnly||favorites.has(p.n))&&(cat==='Todo'||cat===p.category)&&(siblings[p.n]||[p.n]).some(i=>{const v=products[i];return plain([v.title,v.category,v.desc,v.format,v.order?'por encargo':'',v.options.flat(2).join(' ')].join(' ')).includes(q)}))
  if(order==='alpha')match.sort((a,b)=>a.title.localeCompare(b.title,'es'))
@@ -302,6 +315,8 @@ document.addEventListener('click',async e=>{
  case 'calpick':{pick.date=el.dataset.date;const [today,t]=nowBA();if(pick.time&&pick.date===today&&pick.time<=t)pick.time=''
    $('#dates').innerHTML=dateChips();closeCal();$('#timebox').innerHTML=timeDD();$('#cerr').hidden=true
    const s=$('#dates [aria-checked=true]');s?.scrollIntoView({inline:'center',block:'nearest'});if(e.detail===0)s?.focus({preventScroll:true});break}
+ case 'filters':setFilters($('#filterbtn').getAttribute('aria-expanded')!=='true');break
+ case 'sortby':order=el.dataset.val;ddSet($('[data-dd=sort]'),order);showGrid();break
  case 'filter':cat=el.dataset.val;$('#cats').querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===el)));el.scrollIntoView({inline:'nearest',block:'nearest'});showGrid();break
  case 'clear':$('#q').value='';$('#finder').hidden=true;showGrid();break
  case 'like':{const on=!favorites.has(n);on?favorites.add(n):favorites.delete(n);save('likes',[...favorites])
@@ -329,6 +344,8 @@ $('#q').oninput=()=>showGrid()
 function boot(){
  // sort dropdown
  $('#sort').innerHTML=ddHTML('sort','Ordenar productos',SORTS.map(([v,t])=>({v,t})),order,{ic:'ArrowUpDown'})
+ $('#sortchips').innerHTML=SORTS.map(([v,t])=>`<button type="button" class="cat" data-do="sortby" data-val="${v}" aria-pressed="${order===v}">${txt(t)}</button>`).join('')
+ setFilters(false);filtersMQ.addEventListener('change',()=>setFilters($('#filterpanel').classList.contains('open')))
  // category arrows + fades
  const cats=$('#cats');cats.addEventListener('scroll',catState,{passive:true})
  if('ResizeObserver'in window)new ResizeObserver(catState).observe(cats);else addEventListener('resize',catState)

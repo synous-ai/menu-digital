@@ -23,9 +23,9 @@
 </section>
 <div class="location"><button class="storecard" data-do="store" aria-label="Nuestro local, Argos 1780, Pinamar. Abierto de 09:00 a 20:00 hs. Ver información del local"><span class="pin"><i data-icon="MapPin"></i></span><span class="info"><small>Nuestro local</small><b>Argos 1780, Pinamar</b><em>Abierto de 09:00 a 20:00 hs</em></span><span class="go"><i data-icon="ChevronRight"></i></span></button></div>
 <section id="catalog">
-<div class="row titles"><h2 id="heading">Nuestro catálogo</h2><div class="sort" id="sort"></div></div>
+<div class="row titles"><h2 id="heading">Nuestro catálogo</h2><div class="sort" id="sort"></div><button type="button" class="filterbtn" id="filterbtn" data-do="filters" aria-expanded="false" aria-controls="filterpanel"><i data-icon="Funnel"></i>Filtros<span class="fcount" id="fcount" hidden></span></button></div>
 <div class="row find" hidden id="finder"><i data-icon="Search"></i><input id="q" type="search" autocomplete="off" placeholder="Buscá por producto o ingrediente" aria-label="Producto o ingrediente"><button data-do="clear" class="bare" aria-label="Cerrar búsqueda"><i data-icon="X"></i></button></div>
-<div class="catwrap" id="catwrap"><button type="button" class="arrow l" data-do="catprev" aria-label="Ver categorías anteriores"><i data-icon="ChevronLeft"></i></button><div id="cats" class="row categories"></div><button type="button" class="arrow r" data-do="catnext" aria-label="Ver más categorías"><i data-icon="ChevronRight"></i></button></div>
+<div class="filterpanel" id="filterpanel"><div class="fpin"><p class="flabel">Categorías</p><div class="catwrap" id="catwrap"><button type="button" class="arrow l" data-do="catprev" aria-label="Ver categorías anteriores"><i data-icon="ChevronLeft"></i></button><div id="cats" class="row categories"></div><button type="button" class="arrow r" data-do="catnext" aria-label="Ver más categorías"><i data-icon="ChevronRight"></i></button></div><p class="flabel">Ordenar por</p><div class="row sortchips" id="sortchips" role="group" aria-label="Ordenar productos"></div></div></div>
 <div id="results" aria-live="polite" class="sr"></div>
 <div class="grid" id="grid"></div>
 <div class="more" id="more" hidden><p id="moreinfo" aria-live="polite"></p><button type="button" class="pill subtle" data-do="moreitems">Ver más productos</button></div>
