@@ -7,8 +7,11 @@ const money=n=>n==null?'Consultar precio':'$'+new Intl.NumberFormat('es-AR',{max
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const read=(key)=>{try{return JSON.parse(localStorage.getItem('etio:v1:'+key))||[]}catch{return []}}
 const save=(key,val)=>{try{localStorage.setItem('etio:v1:'+key,JSON.stringify(val))}catch{}}
-let list=products.slice(), favorites=new Set(read('likes')), bag=read('bag').filter(l=>products[l.n]&&!products[l.n].hidden&&l.qty>0&&Array.isArray(l.opt)), slide=0,cat='Todo',favOnly=false,qty=1,timer
+let list=products.slice(), favorites=new Set(read('likes')), bag=read('bag').filter(l=>products[l.n]&&!products[l.n].hidden&&l.qty>0&&Array.isArray(l.opt)), slide=0,cat='Todo',favOnly=false,qty=1,timer,order='popular',shown=12,matched=[],lastCount=0
 const dlg=$('#modal'), grid=$('#grid'), results=$('#results')
+const PAGE=12,MAPS='https://www.google.com/maps/search/?api=1&query=Etiopia+Pasteleria+Pinamar&query_place_id=ChIJ3YbS2v2dnJURqoTfGtboX48',IG='https://www.instagram.com/etiopiapinamar/',WA='https://wa.me/5492254551534',HOURS='09:00 a 20:00 hs'
+const SORTS=[['popular','Destacados'],['low','Menor precio'],['high','Mayor precio'],['alpha','Alfabético']]
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
 const nav=[['Todo','LayoutGrid'],['Tortas','Cake'],['Tartas','ChartPie'],['Porciones','CakeSlice'],['Boxes','Gift'],['Cuadrados','Grid2X2'],['Alfajores','Cookie'],['Budines','Sandwich'],['Clásicos','Croissant'],['Postres','IceCreamBowl']]
 const highlights=[
 [6,'Cheesecake<br>de frutos rojos','Para compartir','Sun'],
@@ -21,40 +24,105 @@ const subIds=new Set([33,31,34,43,44])
 const family=n=>Number(Object.keys(siblings).find(k=>siblings[k].includes(n))??n)
 const vname=n=>({3:'16 cm',5:'16 cm',31:'Medida a consultar',33:'Medida a consultar',32:'Por encargo · medida a consultar',34:'Medida a consultar',37:'20D · por encargo',43:'Medida a consultar',41:'Por encargo · medida a consultar',44:'Medida a consultar'}[n]||products[n].format)
 const picture=p=>`<img src="${p.img}" alt="${txt(p.title)}" loading="lazy" style="object-position:50% ${p.n===30?'48%':p.n===4?'67%':'58%'}">`
-function renderSlide(){
+function renderSlide(dir=0){
  const [n,label,b,k]=highlights[slide],p=products[n]
  $('#heroart').innerHTML=`<img fetchpriority="high" src="${p.img}" alt="${p.title}" style="object-position:50% ${[69,56,62][slide]}%">`
  $('#heroart').dataset.do='item';$('#heroart').dataset.id=n
  $('#heroText').innerHTML=`<div class="eyebrow row">${icon(k)}${b}</div><h1>${edits[p.id]?.title&&p.title!==defaults[n].title?p.title:label}</h1><div class="row heroactions"><button class="pill" data-do="item" data-id="${n}">Ver producto</button><b>${p.hidden?'Pausado':money(p.price)}</b></div>`
  $('#dots').innerHTML=highlights.map(([n],i)=>`<button data-do="slide" data-id="${i}" aria-label="Ver ${products[n].title}" aria-current="${i===slide}"><span></span></button>`).join('')
+ if(dir&&!calm())for(const el of [$('#heroart img'),$('#heroText')])el.animate([{opacity:0,transform:`translateX(${dir*26}px)`},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.23,1,.32,1)'})
 }
+const goSlide=(i,dir)=>{slide=(i+highlights.length)%highlights.length;renderSlide(dir)}
 function filterbar(){
  $('#cats').innerHTML=nav.map(([name,ic])=>`<button class="cat" aria-pressed="${cat===name}" data-do="filter" data-val="${name}">${icon(ic)}${name}</button>`).join('')
+ catState()
 }
-function showGrid(){
+// Show/hide the category arrows and edge fades depending on scroll position
+function catState(){
+ const c=$('#cats'),w=$('#catwrap'),max=c.scrollWidth-c.clientWidth
+ w.classList.toggle('can-l',c.scrollLeft>2);w.classList.toggle('can-r',c.scrollLeft<max-2)
+}
+const activeFor=p=>(siblings[p.n]||[p.n]).map(n=>products[n]).filter(v=>!v.hidden)
+const minPrice=p=>{const available=activeFor(p).map(v=>v.price).filter(v=>v!=null);return available.length?Math.min(...available):null}
+const card=p=>`<article class="item" data-card="${p.n}"><div class="pict">${picture(p)}<button class="round ${favorites.has(p.n)?'liked':''}" data-do="like" data-id="${p.n}" aria-pressed="${favorites.has(p.n)}" aria-label="Favorito · ${p.title}">${icon('Heart')}</button>${!activeFor(p).length?'<span class="tag">Pausado</span>':p.order&&(!siblings[p.n]||siblings[p.n].every(i=>products[i].order))?`<span class="tag">${icon('Clock3')}Por encargo</span>`:''}</div><div class="cardinfo"><h3><button data-do="item" data-id="${p.n}">${p.title}</button></h3><small>${siblings[p.n]?'Ver opciones':p.format||p.category}</small><div class="cost">${siblings[p.n]&&minPrice(p)!=null?'Desde ':''}${activeFor(p).length?money(minPrice(p)):'Sin disponibilidad'}</div><button class="add" aria-label="Elegir ${p.title}" data-do="item" data-id="${p.n}">${icon('Plus')}</button></div></article>`
+function moreBar(){
+ const t=matched.length;$('#more').hidden=t<=shown;$('#moreinfo').textContent='Mostrando '+Math.min(shown,t)+' de '+t+' productos'
+}
+// keep=true preserves the "load more" count (e.g. when toggling a like)
+function showGrid(keep){
+ if(!keep)shown=PAGE
  let q=plain($('#q').value.trim())
  const match=list.filter(p=>!subIds.has(p.n)&&(!favOnly||favorites.has(p.n))&&(cat==='Todo'||cat===p.category)&&(siblings[p.n]||[p.n]).some(i=>{const v=products[i];return plain([v.title,v.category,v.desc,v.format,v.order?'por encargo':'',v.options.flat(2).join(' ')].join(' ')).includes(q)}))
- const order=$('#ordering').value
- $('#sortText').textContent=$('#ordering').selectedOptions[0].text
- const activeFor=p=>(siblings[p.n]||[p.n]).map(n=>products[n]).filter(v=>!v.hidden)
- const minPrice=p=>{const available=activeFor(p).map(v=>v.price).filter(v=>v!=null);return available.length?Math.min(...available):null}
  if(order==='alpha')match.sort((a,b)=>a.title.localeCompare(b.title,'es'))
  else if(order!=='popular')match.sort((a,b)=>minPrice(a)==null?(minPrice(b)==null?0:1):minPrice(b)==null?-1:(minPrice(a)-minPrice(b))*(order==='high'?-1:1))
  results.textContent=match.length+' productos'
  $('#heading').textContent=favOnly?'Mis favoritos':q?'Resultados':'Nuestro catálogo'
  $('#favdot').hidden=!favorites.size
  $('[data-do=favorites]').classList.toggle('liked',favOnly)
- grid.innerHTML=match.map(p=>`<article class="item"><div class="pict">${picture(p)}<button class="round ${favorites.has(p.n)?'liked':''}" data-do="like" data-id="${p.n}" aria-pressed="${favorites.has(p.n)}" aria-label="Favorito · ${p.title}">${icon('Heart')}</button>${!activeFor(p).length?'<span class="tag">Pausado</span>':p.order&&(!siblings[p.n]||siblings[p.n].every(i=>products[i].order))?`<span class="tag">${icon('Clock3')}Por encargo</span>`:''}</div><div class="cardinfo"><h3><button data-do="item" data-id="${p.n}">${p.title}</button></h3><small>${siblings[p.n]?'Ver opciones':p.format||p.category}</small><div class="cost">${siblings[p.n]&&minPrice(p)!=null?'Desde ':''}${activeFor(p).length?money(minPrice(p)):'Sin disponibilidad'}</div><button class="add" aria-label="Elegir ${p.title}" data-do="item" data-id="${p.n}">${icon('Plus')}</button></div></article>`).join('')||`<div class="empty">${icon(favOnly?'Heart':'Search')}<h3>${favOnly&&!favorites.size?'Todavía no guardaste favoritos':'No encontramos productos'}</h3><p>${favOnly&&!favorites.size?'Tocá el corazón en los productos que te gustan.':'Probá con otra categoría o buscá por sabor.'}</p><button class="pill" data-do="reset">Ver todo</button></div>`
+ matched=match;grid.innerHTML=match.slice(0,shown).map(card).join('')||`<div class="empty">${icon(favOnly?'Heart':'Search')}<h3>${favOnly&&!favorites.size?'Todavía no guardaste favoritos':'No encontramos productos'}</h3><p>${favOnly&&!favorites.size?'Tocá el corazón en los productos que te gustan.':'Probá con otra categoría o buscá por sabor.'}</p><button class="pill" data-do="reset">Ver todo</button></div>`
+ moreBar()
 }
 function clearFilter(){cat='Todo';favOnly=false;$('#q').value='';$('#finder').hidden=true;filterbar();$('#cats').scrollLeft=0}
 const go=()=>$('#catalog').scrollIntoView({block:'start'})
 const closeBtn='<button type="button" class="round hide" aria-label="Cerrar" data-do="close">'+icon('X')+'</button>'
+// Animated close: play the exit animation, then call the native close()
+const nativeClose=dlg.close.bind(dlg);let closeTok=0
+dlg.close=()=>{
+ if(!dlg.open||dlg.classList.contains('closing'))return
+ if(calm()){nativeClose();return}
+ const tok=++closeTok,done=()=>{if(tok!==closeTok||!dlg.classList.contains('closing'))return;dlg.classList.remove('closing');nativeClose()}
+ dlg.classList.add('closing')
+ dlg.addEventListener('animationend',e=>{if(e.target===dlg&&!e.pseudoElement)done()},{once:true})
+ setTimeout(done,420)
+}
+dlg.addEventListener('cancel',e=>{e.preventDefault();if(ddOpen)ddToggle(ddOpen,false,true);else dlg.close()})
 function show(html,sm=false){
+ closeTok++;dlg.classList.remove('closing');ddOpen=null
  dlg.className=sm?'sheet':''
  dlg.innerHTML=closeBtn+html
  if(!dlg.open)dlg.showModal()
  dlg.scrollTop=0
 }
+// Custom dropdown (button + listbox popover), used by the sort control and the pickup time
+let ddOpen=null
+function ddHTML(id,label,items,val,{ic='',ph='Elegí una opción'}={}){
+ const cur=items.find(i=>i.v===val)
+ return `<div class="dd" data-dd="${id}" data-label="${txt(label)}"><button type="button" class="ddbtn" aria-haspopup="listbox" aria-expanded="false" aria-label="${txt(label)}${cur?': '+txt(cur.t):''}">${ic?icon(ic):''}<span class="ddv${cur?'':' ph'}">${txt(cur?cur.t:ph)}</span>${icon('ChevronDown')}</button><ul class="pop ddlist" role="listbox" tabindex="-1" aria-label="${txt(label)}">${items.map((i,k)=>`<li role="option" id="${id}-o${k}" data-v="${i.v}" aria-selected="${i.v===val}"${i.off?' aria-disabled="true"':''}>${txt(i.t)}${icon('Check')}</li>`).join('')}</ul></div>`
+}
+function ddSet(d,v){
+ let t='';d.querySelectorAll('[role=option]').forEach(o=>{const on=o.dataset.v===v;o.setAttribute('aria-selected',String(on));if(on)t=o.firstChild.textContent})
+ const b=d.querySelector('.ddbtn'),s=b.querySelector('.ddv');s.textContent=t;s.classList.remove('ph');b.setAttribute('aria-label',d.dataset.label+': '+t)
+}
+function ddAct(d,li){
+ const l=d.querySelector('.ddlist');l.querySelectorAll('.act').forEach(o=>o.classList.remove('act'))
+ if(!li)return
+ li.classList.add('act');l.setAttribute('aria-activedescendant',li.id)
+ if(li.offsetTop<l.scrollTop)l.scrollTop=li.offsetTop;else if(li.offsetTop+li.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTop=li.offsetTop+li.offsetHeight-l.clientHeight
+}
+function ddToggle(d,open,refocus){
+ if(open&&ddOpen&&ddOpen!==d)ddToggle(ddOpen,false)
+ const b=d.querySelector('.ddbtn'),l=d.querySelector('.ddlist')
+ d.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));ddOpen=open?d:null
+ if(open){ddAct(d,l.querySelector('[aria-selected=true]:not([aria-disabled])')||l.querySelector('[role=option]:not([aria-disabled])'));l.focus({preventScroll:true})}
+ else if(refocus)b.focus({preventScroll:true})
+}
+function ddPick(d,li){
+ const v=li.dataset.v;ddSet(d,v);ddToggle(d,false,true)
+ if(d.dataset.dd==='sort'){order=v;showGrid()}
+ else if(d.dataset.dd==='time'){pick.time=v;const c=$('#cerr');if(c)c.hidden=true}
+}
+document.addEventListener('keydown',e=>{
+ const d=e.target.closest?.('.dd');if(!d)return
+ const k=e.key,open=d.classList.contains('open'),opts=[...d.querySelectorAll('[role=option]:not([aria-disabled])')],cur=d.querySelector('.act'),i=opts.indexOf(cur)
+ if(!open){if(['ArrowDown','ArrowUp','Enter',' '].includes(k)&&e.target.closest('.ddbtn')){e.preventDefault();ddToggle(d,true)}return}
+ if(k==='Escape'){e.preventDefault();e.stopPropagation();ddToggle(d,false,true)}
+ else if(k==='ArrowDown'){e.preventDefault();ddAct(d,opts[Math.min(opts.length-1,i+1)])}
+ else if(k==='ArrowUp'){e.preventDefault();ddAct(d,opts[Math.max(0,i-1)])}
+ else if(k==='Home'){e.preventDefault();ddAct(d,opts[0])}
+ else if(k==='End'){e.preventDefault();ddAct(d,opts[opts.length-1])}
+ else if(k==='Enter'||k===' '){e.preventDefault();if(cur)ddPick(d,cur)}
+ else if(k==='Tab')ddToggle(d,false)
+})
 function step(q,i=''){
  return `<div class="step ${i!==''?'mini':''}"><button type="button" aria-label="Quitar una unidad" data-do="less" data-line="${i}" ${q<=1?'disabled':''}>${icon('Minus')}</button><b>${q}</b><button type="button" data-do="more" aria-label="Sumar una unidad" data-line="${i}" ${q>=99?'disabled':''}>${icon('Plus')}</button></div>`
 }
@@ -82,12 +150,14 @@ const compute=()=>{
  return {sum,n,ask,off,total:sum-off}
 }
 const pick={date:'',time:'',cash:false,note:''}
-function notice(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('#toast').classList.remove('show'),1900)}
+function notice(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2200)}
 function updateCart(){
  save('bag',bag)
  const {n,total,ask}=compute()
- $('#count').textContent=n;$('#floatcart').hidden=n===0
- $('#floatcart').innerHTML=icon('ShoppingBag')+`Ver pedido (${n}) <b>${ask?'Consultar':money(total)}</b>`
+ const badge=$('#count');badge.textContent=n;badge.hidden=n===0
+ if(n!==lastCount&&n&&!calm()){badge.classList.remove('bump');void badge.offsetWidth;badge.classList.add('bump')}
+ lastCount=n;$('#floatcart').hidden=n===0
+ $('#floatcart').innerHTML=`<span class="bagwrap">${icon('ShoppingBag')}<strong class="badge">${n}</strong></span>Ver pedido <b>${ask?'Consultar':money(total)}</b>`
 }
 function totals(){
  const {sum,ask,off,total}=compute()
@@ -100,24 +170,53 @@ function cart(){
  const pos=dlg.scrollTop
  show(`<form class="pad" id="formcart"><h2 id="title">Mi pedido</h2>
  ${bag.map(({n,qty,opt},i)=>`<div class="cartline">${picture(products[n])}<div class="lineinfo"><div class="row"><b>${products[n].title}</b><button class="bare" type="button" aria-label="Quitar ${products[n].title}" data-do="remove" data-id="${i}">${icon('X')}</button></div><small>${[vname(n),...opt,products[n].order?'Solo por encargo':''].filter(Boolean).map(txt).join(' · ')}</small><div class="row">${step(qty,i)}<b>${products[n].price?money(products[n].price*qty):'A consultar'}</b></div></div></div>`).join('')}
- <h3>Retiro en el local</h3><small style="margin-bottom:14px">Argos 1780, Pinamar · Todos los días de 9 a 20 h</small>
- <div class="split"><label><span class="label">Fecha deseada</span><input aria-label="Fecha deseada" value="${pick.date}" min="${nowBA()[0]}" id="date" type="date" required></label><label><span class="label">Hora deseada</span><input aria-label="Hora deseada" type="time" min="09:00" max="20:00" value="${pick.time}" id="time" required></label></div>
+ <h3>Retiro en el local</h3><small style="margin-bottom:14px">Argos 1780, Pinamar · Todos los días de ${HOURS}</small>
+ <div class="label" id="datelabel">Fecha deseada</div><div class="dates" id="dates" role="radiogroup" aria-labelledby="datelabel">${dateChips()}</div>
+ <div class="label timelabel">Hora deseada</div><div id="timebox">${timeDD()}</div><p class="cerr" id="cerr" role="alert" hidden></p>
  <label><span class="label">Aclaraciones (opcional)</span><input id="note" type="text" maxlength="180" placeholder="Algún detalle sobre tu pedido" value="${txt(pick.note)}"></label>
  <h3>Forma de pago</h3><div class="choices">${['A coordinar','Efectivo · 10% OFF'].map((k,i)=>`<label class="choice"><input type="radio" name="pay" value="${i}" ${!!i===pick.cash?'checked':''}><span>${k}</span></label>`).join('')}</div>
- <div class="totals" id="totals">${totals()}</div><button type="submit" class="pill wide">${icon('MessageCircle')} Pedir por WhatsApp</button><button type="button" class="pill subtle wide" data-do="close">Seguir eligiendo</button>
+ <div class="totals" id="totals">${totals()}</div><button type="submit" class="pill wide">${icon('WhatsApp')} Enviar pedido por WhatsApp</button><button type="button" class="pill subtle wide" data-do="close">Seguir eligiendo</button>
  <p class="muted">La fecha, los precios y la disponibilidad quedan sujetos a confirmación del local.</p></form>`,true)
  dlg.scrollTop=pos
- for(let k of ['date','time','note'])$('#'+k).oninput=e=>{pick[k]=e.target.value;$('#time').setCustomValidity('')}
+ $('#note').oninput=e=>{pick.note=e.target.value}
+ $('#dates').onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return
+  const r=[...$('#dates').querySelectorAll('[role=radio]:not(:disabled)')],i=r.indexOf(document.activeElement);if(i<0)return
+  e.preventDefault();const k=e.key,j=k==='Home'?0:k==='End'?r.length-1:Math.max(0,Math.min(r.length-1,i+(k==='ArrowLeft'||k==='ArrowUp'?-1:1)))
+  r[j].focus();r[j].click()}
+ $('#dates').scrollLeft=0;$('#dates [aria-checked=true]')?.scrollIntoView({inline:'center',block:'nearest'})
  $('#formcart').onchange=e=>{if(e.target.name==='pay'){pick.cash=e.target.value==='1';$('#totals').innerHTML=totals();updateCart()}}
- $('#formcart').onsubmit=e=>{e.preventDefault();const [today,t]=nowBA()
- if(pick.date<today||pick.date===today&&pick.time<=t){$('#time').setCustomValidity('Elegí una fecha y hora futuras para el retiro en Pinamar.');$('#time').reportValidity();return}
+ $('#formcart').onsubmit=e=>{e.preventDefault();const [today,t]=nowBA();let err=''
+ if(!pick.date)err='Elegí la fecha de retiro.';else if(!pick.time)err='Elegí el horario de retiro.'
+ else if(pick.date<today||pick.date===today&&pick.time<=t)err='Elegí una fecha y hora futuras para el retiro en Pinamar.'
+ if(err){const c=$('#cerr');c.textContent=err;c.hidden=false;(pick.date?$('[data-dd=time] .ddbtn'):$('#dates [tabindex="0"]'))?.focus();return}
+ // Opened synchronously inside the submit gesture so mobile browsers allow it; fall back to same-tab navigation if blocked
+ const url=WA+'?text='+encodeURIComponent(message()),w=window.open(url,'_blank')
+ if(w)w.opener=null;else location.href=url
  preview()}
+}
+const slots=(()=>{const a=[];for(let m=540;m<=1200;m+=30)a.push(String(m/60|0).padStart(2,'0')+':'+(m%60?'30':'00'));return a})()
+function timeDD(){
+ const [today,t]=nowBA()
+ return ddHTML('time','Hora deseada',slots.map(s=>({v:s,t:s+' hs',off:pick.date===today&&s<=t})),pick.time,{ic:'Clock3',ph:'Elegí un horario'})
+}
+function dateList(){
+ const [today,t]=nowBA(),[y,m,d]=today.split('-').map(Number),open=slots.some(s=>s>t)
+ return Array.from({length:14},(_,i)=>{
+  const dt=new Date(Date.UTC(y,m-1,d+i)),wd=dt.toLocaleDateString('es-AR',{weekday:'short',timeZone:'UTC'}).replace('.','')
+  return {v:dt.toISOString().slice(0,10),top:i===0?'Hoy':i===1?'Mañana':wd[0].toUpperCase()+wd.slice(1),day:dt.getUTCDate(),long:dt.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}),off:i===0&&!open}
+ })
+}
+function dateChips(){
+ const l=dateList();if(!l.some(o=>o.v===pick.date))pick.date=''
+ const first=(l.find(o=>o.v===pick.date)||l.find(o=>!o.off)).v
+ return l.map(o=>`<button type="button" role="radio" class="day" data-do="date" data-date="${o.v}" aria-checked="${o.v===pick.date}" tabindex="${o.v===first?0:-1}" aria-label="${txt(o.long)}" ${o.off?'disabled':''}><span>${o.top}</span><b>${o.day}</b></button>`).join('')
 }
 function message(){
  const {sum,total,ask,off}=compute()
  return ['¡Hola, Etiopía! Quisiera consultar por este pedido para retirar en Argos 1780.','',
  ...bag.map(({n,qty,opt})=>`${qty} × ${labelFor(n)}${products[n].order?' (por encargo)':''} — ${products[n].price?money(products[n].price*qty):'precio a consultar'}${opt.length?'\n   '+opt.join('\n   '):''}`),'',
- 'Retiro solicitado el '+pick.date.split('-').reverse().join('/')+' a las '+pick.time+' h.',
+ 'Retiro solicitado el '+pick.date.split('-').reverse().join('/')+' a las '+pick.time+' hs.',
  'Pago '+(pick.cash?'en efectivo':'a coordinar')+'.',
  ...(off?['Subtotal con precio '+money(sum),'Descuento en efectivo (10%) −'+money(off)]:[]),
  ...(sum?[(ask?'Parcial estimado ':'Total estimado ')+money(total)]:[]),
@@ -125,13 +224,19 @@ function message(){
  ...(pick.note?['Nota · '+pick.note]:[]),'','¿Me confirman disponibilidad y total?'].join('\n')
 }
 function preview(){
- show(`<div class="pad"><h2 id="title">Así llega tu consulta</h2><p class="muted">Vista previa de WhatsApp · Etiopía</p><div class="summary" id="msg">${txt(message())}</div><a class="pill wide" target="_blank" rel="noopener noreferrer" href="https://wa.me/5492254551534?text=${encodeURIComponent(message())}">${icon('MessageCircle')}Enviar por WhatsApp</a><button class="pill subtle wide" id="copy" data-do="copy">${icon('Copy')}Copiar mensaje</button><button class="pill subtle wide" data-do="cart">Editar pedido</button><p class="note">Se abre WhatsApp con tu mensaje listo. El local confirma disponibilidad y total.</p></div>`,true)
+ show(`<div class="pad"><h2 id="title">Te llevamos a WhatsApp con tu pedido</h2><p class="muted">Este es el mensaje que le enviamos al local. Si WhatsApp no se abrió, tocá el botón.</p><div class="summary" id="msg">${txt(message())}</div><a class="pill wide" target="_blank" rel="noopener noreferrer" href="${WA}?text=${encodeURIComponent(message())}">${icon('WhatsApp')}Abrir WhatsApp</a><button class="pill subtle wide" id="copy" data-do="copy">${icon('Copy')}Copiar mensaje</button><button class="pill subtle wide" data-do="cart">Editar pedido</button><p class="note">El local confirma disponibilidad y total.</p></div>`,true)
 }
 function storeview(){
- show(`<div class="pad"><img class="storelogo" alt="Etiopía" src="img/logo.webp"><div class="storeinfo"><h2 id="title">Nuestro local</h2><div class="row">${icon('MapPin')}<div><b>Argos 1780</b><small>Pinamar, Buenos Aires</small></div></div><div class="row">${icon('Clock3')}<div><b>Todos los días de 9 a 20 h</b><small>Horario de atención</small></div></div><div class="row">${icon('Coffee')}<div><b>Pastelería de autor y café</b><small>Para retirar en el local</small></div></div><div class="row">${icon('Banknote')}<div><b>10% de descuento en efectivo</b><small>Consultá las condiciones al confirmar.</small></div></div></div><a class="pill wide" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Etiopia+Pasteleria+Pinamar&query_place_id=ChIJ3YbS2v2dnJURqoTfGtboX48">Ver en Google Maps</a><a class="pill subtle wide" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/etiopiapinamar/">@etiopiapinamar</a></div>`,true)
+ show(`<div class="pad"><img class="storelogo" alt="Etiopía" src="img/logo.webp"><div class="storeinfo"><h2 id="title">Nuestro local</h2><div class="row">${icon('MapPin')}<div><b>Argos 1780</b><small>Pinamar, Buenos Aires</small></div></div><div class="row">${icon('Clock3')}<div><b>Todos los días de ${HOURS}</b><small>Horario de atención</small></div></div><div class="row">${icon('Coffee')}<div><b>Pastelería de autor y café</b><small>Para retirar en el local</small></div></div><div class="row">${icon('Banknote')}<div><b>10% de descuento en efectivo</b><small>Consultá las condiciones al confirmar.</small></div></div></div><a class="pill wide" target="_blank" rel="noopener noreferrer" href="${MAPS}">${icon('MapPin')}Ver en Google Maps</a><a class="pill subtle wide" target="_blank" rel="noopener noreferrer" href="${IG}">${icon('Instagram')}@etiopiapinamar</a></div>`,true)
 }
 document.addEventListener('click',async e=>{
- const el=e.target.closest('[data-do]');if(!el)return
+ const o=e.target.closest('.dd [role=option]')
+ if(o){if(!o.hasAttribute('aria-disabled'))ddPick(o.closest('.dd'),o);return}
+ const db=e.target.closest('.ddbtn')
+ if(db){const d=db.closest('.dd');ddToggle(d,!d.classList.contains('open'));return}
+ if(ddOpen&&!e.target.closest('.dd'))ddToggle(ddOpen,false)
+ const el=e.target.closest('[data-do]')
+ if(!el){const c=e.target.closest('.item[data-card]');if(c){qty=1;product(+c.dataset.card)}return}
  const n=Number(el.dataset.id),op=el.dataset.do
  switch(op){
  case 'home':case 'reset':case 'favorites':case 'search':{
@@ -143,10 +248,18 @@ document.addEventListener('click',async e=>{
    if(op==='home')window.scrollTo(0,0);else go()
    if(op==='search')$('#q').focus({preventScroll:true})
    break}
+ case 'catprev':case 'catnext':{const c=$('#cats');c.scrollBy({left:(op==='catnext'?1:-1)*c.clientWidth*.7,behavior:calm()?'auto':'smooth'});break}
+ case 'moreitems':{const from=shown;shown+=PAGE;grid.insertAdjacentHTML('beforeend',matched.slice(from,shown).map(card).join(''));moreBar();grid.children[from]?.querySelector('h3 button')?.focus({preventScroll:true});break}
+ case 'date':{pick.date=el.dataset.date;const [today,t]=nowBA()
+   $('#dates').querySelectorAll('[role=radio]').forEach(b=>{const on=b===el;b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1})
+   if(pick.time&&pick.date===today&&pick.time<=t)pick.time=''
+   $('#timebox').innerHTML=timeDD();$('#cerr').hidden=true;el.scrollIntoView({inline:'nearest',block:'nearest'});break}
  case 'filter':cat=el.dataset.val;$('#cats').querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===el)));el.scrollIntoView({inline:'nearest',block:'nearest'});showGrid();break
  case 'clear':$('#q').value='';$('#finder').hidden=true;showGrid();break
- case 'like':favorites.has(n)?favorites.delete(n):favorites.add(n);save('likes',[...favorites]);showGrid();break
- case 'prev':case 'next':case 'slide':slide=op==='slide'?n:(slide+(op==='next'?1:2))%3;renderSlide();break
+ case 'like':{const on=!favorites.has(n);on?favorites.add(n):favorites.delete(n);save('likes',[...favorites])
+   if(favOnly)showGrid(true);else{el.classList.toggle('liked',on);el.classList.toggle('just',on);el.setAttribute('aria-pressed',String(on));$('#favdot').hidden=!favorites.size}
+   notice((on?'Agregaste «':'Quitaste «')+products[n].title+(on?'» a favoritos':'» de favoritos'));break}
+ case 'prev':case 'next':case 'slide':{const to=op==='slide'?n:slide+(op==='next'?1:-1);goSlide(to,to>=slide?1:-1);break}
  case 'store':storeview();break
  case 'item':qty=1;product(n);break
  case 'cart':cart();break
@@ -164,6 +277,32 @@ document.addEventListener('click',async e=>{
  }
 })
 dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}})
-$('#q').oninput=showGrid;$('#ordering').onchange=showGrid
-if(panelView){adminDemo()}else{renderSlide();filterbar();showGrid();updateCart()}
+$('#q').oninput=()=>showGrid()
+function boot(){
+ // sort dropdown
+ $('#sort').innerHTML=ddHTML('sort','Ordenar productos',SORTS.map(([v,t])=>({v,t})),order,{ic:'ArrowUpDown'})
+ // category arrows + fades
+ const cats=$('#cats');cats.addEventListener('scroll',catState,{passive:true})
+ if('ResizeObserver'in window)new ResizeObserver(catState).observe(cats);else addEventListener('resize',catState)
+ // swipeable hero (touch/pen only; vertical scrolling stays native thanks to touch-action:pan-y)
+ const hero=$('.hero');let sx=0,sy=0,sid=null,swiped=0
+ hero.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!e.isPrimary)return;sx=e.clientX;sy=e.clientY;sid=e.pointerId})
+ hero.addEventListener('pointerup',e=>{
+  if(e.pointerId!==sid)return;sid=null;const dx=e.clientX-sx,dy=e.clientY-sy
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4){swiped=Date.now();goSlide(slide+(dx<0?1:-1),dx<0?1:-1)}})
+ hero.addEventListener('pointercancel',()=>{sid=null})
+ hero.addEventListener('click',e=>{if(Date.now()-swiped<350){e.stopPropagation();e.preventDefault()}},true)
+ // announcement ticker
+ const items=[...document.querySelectorAll('#ticker span')],tk=$('#ticker');let cur=0,paused=false
+ items.forEach((s,i)=>s.setAttribute('aria-hidden',String(i!==0)))
+ const advance=()=>{
+  if(paused||calm()||document.hidden)return
+  const a=items[cur];cur=(cur+1)%items.length;const b=items[cur]
+  a.classList.remove('on');a.classList.add('out');b.classList.add('on');a.setAttribute('aria-hidden','true');b.setAttribute('aria-hidden','false')
+  setTimeout(()=>{a.classList.add('reset');a.classList.remove('out');void a.offsetWidth;a.classList.remove('reset')},520)}
+ setInterval(advance,3500)
+ const hold=v=>()=>{paused=v};tk.parentElement.addEventListener('mouseenter',hold(true));tk.parentElement.addEventListener('mouseleave',hold(false))
+ renderSlide();filterbar();showGrid();updateCart()
+}
+if(panelView){adminDemo()}else boot()
 

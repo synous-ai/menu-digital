@@ -6,11 +6,11 @@
 <link rel="icon" href="img/logo.webp">
 <link rel="stylesheet" href="main.css">
 </head><body>
-<div class="benefit"><i data-icon="Sun"></i>10% de descuento pagando en efectivo<i data-icon="Sun"></i></div>
+<div class="benefit" role="region" aria-label="Novedades del local"><div class="ticker" id="ticker"><span class="on"><i data-icon="Sun"></i>10% de descuento pagando en efectivo</span><span><i data-icon="MapPin"></i>Estamos en Pinamar · Argos 1780</span><span><i data-icon="Clock3"></i>Abierto todos los días de 09:00 a 20:00 hs</span><span><i data-icon="WhatsApp"></i>Hacé tu pedido por WhatsApp</span></div></div>
 <header><div class="wrap row head">
 <button class="brand row" data-do="home" aria-label="Etiopía, inicio"><span class="mark"><img src="img/logo.webp" alt=""></span>Etiopía</button>
 <nav class="row"><button data-do="home" class="navsel">Catálogo</button><button data-do="store">Nuestro local</button></nav>
-<div class="row actions"><button class="bare" data-do="search" aria-label="Buscar productos"><i data-icon="Search"></i></button><button class="bare" data-do="favorites" aria-label="Mis favoritos"><i data-icon="Heart"></i><b id="favdot" hidden></b></button><button class="pill" id="cart" data-do="cart" aria-label="Mi pedido"><i data-icon="ShoppingBag"></i><span>Mi pedido</span><strong id="count">0</strong></button></div>
+<div class="row actions"><button class="bare" data-do="search" aria-label="Buscar productos"><i data-icon="Search"></i></button><button class="bare" data-do="favorites" aria-label="Mis favoritos"><i data-icon="Heart"></i><b id="favdot" hidden></b></button><button class="pill" id="cart" data-do="cart" aria-label="Mi pedido"><span class="bagwrap"><i data-icon="ShoppingBag"></i><strong class="badge" id="count" hidden>0</strong></span><span>Mi pedido</span></button></div>
 </div></header>
 <main class="wrap">
 <section class="hero" aria-label="Selección de pastelería">
@@ -21,16 +21,24 @@
 <div class="row heronav"><button class="round" data-do="prev" aria-label="Destacado anterior"><i data-icon="ChevronLeft"></i></button><button class="round" data-do="next" aria-label="Destacado siguiente"><i data-icon="ChevronRight"></i></button></div>
 <div class="row dots" id="dots"></div>
 </section>
-<div class="location"><button class="row" data-do="store"><i data-icon="MapPin"></i>Argos 1780, Pinamar <i data-icon="ChevronDown"></i></button></div>
+<div class="location"><button class="storecard" data-do="store" aria-label="Nuestro local, Argos 1780, Pinamar. Abierto de 09:00 a 20:00 hs. Ver información del local"><span class="pin"><i data-icon="MapPin"></i></span><span class="info"><small>Nuestro local</small><b>Argos 1780, Pinamar</b><em>Abierto de 09:00 a 20:00 hs</em></span><span class="go"><i data-icon="ChevronRight"></i></span></button></div>
 <section id="catalog">
-<div class="row titles"><h2 id="heading">Nuestro catálogo</h2><label class="sort row"><i data-icon="ArrowUpDown"></i><span id="sortText">Destacados</span><i data-icon="ChevronDown"></i><select id="ordering" aria-label="Ordenar productos"><option value="popular">Destacados</option><option value="low">Menor precio</option><option value="high">Mayor precio</option><option value="alpha">Alfabético</option></select></label></div>
+<div class="row titles"><h2 id="heading">Nuestro catálogo</h2><div class="sort" id="sort"></div></div>
 <div class="row find" hidden id="finder"><i data-icon="Search"></i><input id="q" type="search" autocomplete="off" placeholder="Buscá por producto o ingrediente" aria-label="Producto o ingrediente"><button data-do="clear" class="bare" aria-label="Cerrar búsqueda"><i data-icon="X"></i></button></div>
-<div id="cats" class="row categories"></div>
+<div class="catwrap" id="catwrap"><button type="button" class="arrow l" data-do="catprev" aria-label="Ver categorías anteriores"><i data-icon="ChevronLeft"></i></button><div id="cats" class="row categories"></div><button type="button" class="arrow r" data-do="catnext" aria-label="Ver más categorías"><i data-icon="ChevronRight"></i></button></div>
 <div id="results" aria-live="polite" class="sr"></div>
 <div class="grid" id="grid"></div>
+<div class="more" id="more" hidden><p id="moreinfo" aria-live="polite"></p><button type="button" class="pill subtle" data-do="moreitems">Ver más productos</button></div>
 </section>
 </main>
-<footer><div class="wrap row"><div><b>Etiopía · Pinamar</b><small>Pastelería de autor y café para llevar.</small></div><button data-do="store" class="row"><i data-icon="MapPin"></i>Argos 1780 · Todos los días de 9 a 20 h</button><span>Catálogo de prueba</span></div></footer>
+<footer><div class="wrap">
+<div class="fgrid">
+<div class="fbrand"><div class="brand row"><span class="mark"><img src="img/logo.webp" alt=""></span>Etiopía</div><p>Pastelería de autor y café para llevar, en el corazón de Pinamar.</p></div>
+<div class="fcol"><h3>Visitanos</h3><a class="frow" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=Etiopia+Pasteleria+Pinamar&amp;query_place_id=ChIJ3YbS2v2dnJURqoTfGtboX48"><i data-icon="MapPin"></i>Argos 1780, Pinamar</a><div class="frow"><i data-icon="Clock3"></i>Todos los días de 09:00 a 20:00 hs</div></div>
+<div class="fcol"><h3>Seguinos</h3><a class="frow" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/etiopiapinamar/"><i data-icon="Instagram"></i>@etiopiapinamar</a><a class="frow" target="_blank" rel="noopener noreferrer" href="https://wa.me/5492254551534"><i data-icon="WhatsApp"></i>Escribinos por WhatsApp</a></div>
+</div>
+<div class="fbottom">© Etiopía Pastelería · Pinamar</div>
+</div></footer>
 <button id="floatcart" class="pill" data-do="cart" hidden></button>
 <dialog id="modal" aria-labelledby="title"></dialog>
 <div class="toast" role="status" id="toast"></div>
