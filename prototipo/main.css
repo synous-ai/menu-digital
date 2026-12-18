@@ -125,3 +125,5 @@ footer{background:#e7f5fa;padding:48px 0 34px}
 @media(prefers-reduced-motion:reduce){.calwrap{transition:none}}
 /* Keep the photo (and its favorite button) above the stretched title overlay, even while :active scales it */
 .item .pict{z-index:2}
+.trash{color:#dc2626;border-radius:10px;transition:background .16s,transform .16s}.trash .ic{width:19px;height:19px}
+@media(hover:hover){.trash:hover{background:#fef2f2}}
