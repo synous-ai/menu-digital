@@ -90,8 +90,8 @@ a.frow:hover{color:var(--teal);text-decoration:underline;text-underline-offset:3
 .storecard b{font:700 16px/1.2 Pop,Arial,sans-serif;letter-spacing:-.03em}.storecard em{font-style:normal;font-size:13px;color:var(--mute)}
 .storecard .go{flex:none;display:grid;place-items:center;width:40px;height:40px;font-size:0;color:var(--teal);border-radius:50%;background:#fff}.storecard .go .ic{width:20px;height:20px}
 /* Toast */
-.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:8;pointer-events:none;width:max-content;max-width:calc(100% - 32px);text-align:center;background:var(--ink);color:#fff;font-size:14px;line-height:1.35;border-radius:40px;padding:12px 22px;box-shadow:0 12px 28px -10px #152f4070;opacity:0;transform:translate(-50%,14px);transition:opacity .2s ease-out,transform .3s cubic-bezier(.23,1,.32,1)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:8;pointer-events:none;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:8px;text-align:left;background:#15803d;color:#fff;font-size:14px;font-weight:600;line-height:1.35;border-radius:40px;padding:11px 20px 11px 14px;box-shadow:0 12px 28px -10px #14532d80;opacity:0;transform:translate(-50%,14px);transition:opacity .2s ease-out,transform .3s cubic-bezier(.23,1,.32,1)}
+.toast.show{opacity:1;transform:translate(-50%,0)}.toast .ic{width:20px;height:20px;flex:none}
 /* Sheets: animate in and out */
 dialog[open]{animation:dlgin .26s cubic-bezier(.23,1,.32,1)}dialog[open]::backdrop{animation:bdin .26s ease-out}
 dialog[open].closing{animation:dlgout .2s cubic-bezier(.4,0,1,1) forwards}dialog[open].closing::backdrop{animation:bdout .2s ease-in forwards}

@@ -151,7 +151,7 @@ const compute=()=>{
  return {sum,n,ask,off,total:sum-off}
 }
 const pick={date:'',time:'',cash:false,note:''}
-function notice(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2200)}
+function notice(t){const el=$('#toast');el.innerHTML=icon('CircleCheck')+'<span>'+txt(t)+'</span>';el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2200)}
 function updateCart(){
  save('bag',bag)
  const {n,total,ask}=compute()
