@@ -11,7 +11,7 @@ Requiere Node 20.9 o superior.
 ```bash
 npm install        # solo instala jsqr, que usan los tests del QR
 npm run dev        # http://127.0.0.1:4174/
-npm test           # 30 tests: datos, pedido y mensaje, almacenamiento, QR
+npm test           # 32 tests: datos, pedido y mensaje, almacenamiento, QR
 npm run lint       # sintaxis, archivos referenciados, íconos, restos y configuración segura
 ```
 
@@ -21,7 +21,11 @@ npm run lint       # sintaxis, archivos referenciados, íconos, restos y configu
 
 ## Publicación
 
-Vercel publica la carpeta `prototipo/` tal cual (ver `vercel.json`: sin instalación ni build, con `noindex`). Cada push a la rama `sol-libera` genera una vista previa. Esta rama no se debe fusionar con `main`.
+La carta publicada está en **https://menu-digital-psi-wheat.vercel.app/sol-libera/**. Comparte el dominio con el otro catálogo del repositorio, que se publica en la raíz.
+
+- Esta rama (`sol-libera`) es donde se desarrolla Sol: código, tests y herramientas. Cada push genera una vista previa de Vercel, que pide iniciar sesión en el equipo.
+- **Para publicar un cambio**, copiá el contenido de `prototipo/` de esta rama a `prototipo/sol-libera/` en `main` y hacé push. El `vercel.json` de `main` redirige `/sol-libera` a `/sol-libera/` y marca esas páginas con `noindex`.
+- No fusiones esta rama con `main` entera: `main` tiene su propia estructura (el otro catálogo vive en la raíz de `prototipo/`).
 
 ## Dónde se configura
 
@@ -38,7 +42,7 @@ Todo lo que cambia de un negocio a otro está en **`prototipo/config.js`**:
 | Dirección pública para el QR imprimible | `publicUrl` |
 | Pedido express | `express` |
 
-Mientras `ordering_enabled` sea `false` (o falte el número verificado), la carta arma el mensaje y ofrece **Copiar mensaje**, sin abrir WhatsApp. El QR del panel solo se genera con una dirección `https://` real; con `publicUrl` vacío muestra un aviso.
+Con `ordering_enabled: true` y el número verificado, el botón del pedido abre WhatsApp con el mensaje ya armado: productos, cantidades, los detalles que cargó el cliente (personas, temática, frase, nombre, ocasión, dedicatoria, unidades…), fecha, horario, pedido express y aclaración. También deja **Copiar mensaje** por si WhatsApp no se abre. Con `false`, la carta solo ofrece copiar el mensaje. El QR del panel apunta a `publicUrl` (hoy la carta publicada en https://menu-digital-psi-wheat.vercel.app/sol-libera/); solo se genera con una dirección `https://` real y, si está vacía, muestra un aviso.
 
 ## Panel
 
@@ -60,7 +64,7 @@ El script recorta, comprime a WebP (640 y 1200 px), rehace logo y favicon y **so
 - Nombres y descripciones de los 18 productos.
 - Autorización para usar cada foto (las del box sorpresa son de una edición anterior).
 - Precios: hoy ninguno está cargado.
-- Número de WhatsApp para recibir pedidos.
+- Que los pedidos lleguen bien al WhatsApp +54 9 351 216-3434.
 - Días y horarios de atención, anticipación mínima y condiciones del pedido express.
 - Retiro, envío y formas de pago (la carta no promete ninguno).
 - Dominio definitivo para el QR impreso.

@@ -267,7 +267,7 @@ function cart() {
   <p class="cerr" id="cerr" role="alert" hidden></p>
   <label><span class="label">Aclaraciones (opcional)</span><input id="note" type="text" maxlength="180" placeholder="Algún detalle para Sol" value="${txt(pick.note)}" enterkeyhint="done"></label>
   <div class="totals" id="totals">${totals()}</div><button type="submit" class="pill wide" ${active ? '' : 'disabled'}>${ordering() ? icon('WhatsApp') + 'Enviar consulta por WhatsApp' : icon('Eye') + 'Ver mensaje para Sol'}</button><div class="row cartacts"><button type="button" class="pill subtle" data-do="close">Seguir eligiendo</button><button type="button" class="textbtn" data-do="empty">Vaciar pedido</button></div>
-  <p class="muted">Fecha, precios y disponibilidad sujetos a confirmación de Sol.</p></form>`, true)
+  <p class="muted">Sol confirma fecha, precios y disponibilidad.</p></form>`, true)
   dlg.scrollTop = pos
   $('#note').oninput = e => { pick.note = e.target.value }
   $('#dates').onkeydown = e => {
@@ -365,11 +365,11 @@ function storeview() {
   const rows = [
     ['MapPin', SHOP.city, 'Pastelería clásica y personalizada'],
     ['CalendarDays', 'Pedidos de ' + SHOP.days.toLowerCase(), 'Días de atención'],
-    ['MessageCircle', 'Por WhatsApp o mensaje directo', 'Armá tu pedido acá y copiá el mensaje para Sol'],
+    ordering() ? ['WhatsApp', 'Pedidos por WhatsApp', 'Armá tu pedido acá y le llega a Sol con todos los detalles'] : ['MessageCircle', 'Por WhatsApp o mensaje directo', 'Armá tu pedido acá y copiá el mensaje para Sol'],
     ...(SHOP.express ? [['Zap', '¿Lo necesitás pronto?', 'Pedido express sujeto a confirmación']] : []),
     ['Gift', 'Tortas, box sorpresa y bocados', 'Contanos la ocasión y Sol te pasa el presupuesto'],
   ]
-  show(`<div class="pad"><img class="storelogo" alt="${txt(SHOP.name)}" src="${SHOP.logo}" width="505" height="336"><div class="storeinfo"><h2 id="title">Cómo pedir</h2>${rows.map(([ic, b, s]) => `<div class="row">${icon(ic)}<div><b>${txt(b)}</b><small>${txt(s)}</small></div></div>`).join('')}</div><button type="button" class="pill wide" data-do="reset">Ver la carta</button><a class="pill subtle wide" target="_blank" rel="noopener noreferrer" href="${SHOP.instagram.url}">${icon('Instagram')}${txt(SHOP.instagram.handle)}</a></div>`, true)
+  show(`<div class="pad"><img class="storelogo" alt="${txt(SHOP.name)}" src="${SHOP.logo}" width="505" height="336"><div class="storeinfo"><h2 id="title">Cómo pedir</h2>${rows.map(([ic, b, s]) => `<div class="row">${icon(ic)}<div><b>${txt(b)}</b><small>${txt(s)}</small></div></div>`).join('')}</div><button type="button" class="pill wide" data-do="reset">Ver la carta</button><div class="row storeacts">${ordering() ? `<a class="pill subtle" target="_blank" rel="noopener noreferrer" href="${waLink(SHOP.whatsapp.hello)}">${icon('WhatsApp')}WhatsApp</a>` : ''}<a class="pill subtle" target="_blank" rel="noopener noreferrer" href="${SHOP.instagram.url}">${icon('Instagram')}${ordering() ? 'Instagram' : txt(SHOP.instagram.handle)}</a></div></div>`, true)
 }
 function copyMessage() {
   const content = message(), done = ok => { $('#copy').innerHTML = (ok ? icon('Check') + 'Mensaje copiado' : 'Seleccionado · copiá el texto'); if (ok) notice('Mensaje copiado') }
@@ -453,8 +453,8 @@ function chrome() {
   $('#location').innerHTML = `<button class="storecard" data-do="store" aria-label="Cómo pedir: ${txt(SHOP.city)}, pedidos de ${txt(SHOP.days.toLowerCase())}. Ver más"><span class="pin">${icon('MapPin')}</span><span class="info"><small>Cómo pedir</small><b>${txt(SHOP.city)}</b><em>Pedidos de ${txt(SHOP.days.toLowerCase())}</em></span><span class="go">${icon('ChevronRight')}</span></button>`
   $('#footer').innerHTML = `<div class="fgrid"><div class="fbrand"><img class="logo" src="${SHOP.logo}" alt="${txt(SHOP.name)}" width="505" height="336" loading="lazy"><p>${txt(SHOP.tagline)} Tortas, tartas, box sorpresa y bocados dulces a pedido.</p></div>
   <div class="fcol"><h3>Pedidos</h3><div class="frow">${icon('CalendarDays')}${txt(SHOP.days)}</div><div class="frow">${icon('MapPin')}${txt(SHOP.city)}</div>${SHOP.express ? `<div class="frow">${icon('Zap')}Express sujeto a confirmación</div>` : ''}</div>
-  <div class="fcol"><h3>Seguinos</h3><a class="frow" target="_blank" rel="noopener noreferrer" href="${SHOP.instagram.url}">${icon('Instagram')}${txt(SHOP.instagram.handle)}</a>${ordering() ? `<a class="frow" target="_blank" rel="noopener noreferrer" href="${waLink('')}">${icon('WhatsApp')}Escribinos por WhatsApp</a>` : ''}</div></div>
-  <div class="fbottom">© ${new Date().getFullYear()} ${txt(SHOP.name)} · ${txt(SHOP.descriptor)} · ${txt(SHOP.city)} · Vista previa privada</div>`
+  <div class="fcol"><h3>Seguinos</h3><a class="frow" target="_blank" rel="noopener noreferrer" href="${SHOP.instagram.url}">${icon('Instagram')}${txt(SHOP.instagram.handle)}</a>${ordering() ? `<a class="frow" target="_blank" rel="noopener noreferrer" href="${waLink(SHOP.whatsapp.hello)}">${icon('WhatsApp')}Escribinos por WhatsApp</a>` : ''}</div></div>
+  <div class="fbottom">© ${new Date().getFullYear()} ${txt(SHOP.name)} · ${txt(SHOP.descriptor)} · ${txt(SHOP.city)} · Versión beta</div>`
 }
 function boot() {
   chrome()

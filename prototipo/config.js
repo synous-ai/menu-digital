@@ -1,6 +1,8 @@
 // Business configuration for this catalog. Everything that changes from one
 // pastry shop to another lives here: identity, theme, channels, days, money,
 // categories and their inquiry fields, featured products and copy.
+// Answers that start with a color read "en rosa y oro"; anything else is a theme ("con temática de abejitas").
+const COLOR = /^(rosa|rosado|rosada|blanco|blanca|negro|negra|rojo|roja|azul|celeste|verde|amarillo|violeta|lila|dorado|dorada|oro|plateado|plata|naranja|fucsia|pastel|beige|nude|turquesa|gris|marr[oó]n|bord[oó]|crema|tonos|colores)\b/i
 const SHOP = {
   // Storage namespace: cart, favorites and panel edits never mix with other catalogs.
   ns: 'sol-libera:beta1',
@@ -17,15 +19,18 @@ const SHOP = {
   timezone: 'America/Argentina/Cordoba',
   // Days only: opening hours are not confirmed yet and are not pickup slots.
   days: 'Lunes a sábados',
-  // Public URL of the catalog, used by the printable QR. Leave empty until Sol has one.
-  publicUrl: '',
+  // Public URL of the catalog, used by the printable QR. Swap it for Sol's own domain when there is one.
+  publicUrl: 'https://menu-digital-psi-wheat.vercel.app/sol-libera/',
   instagram: { url: 'https://www.instagram.com/sol.libera/', handle: '@sol.libera' },
   whatsapp: {
-    // E.164 digits without "+" once Sol verifies the number. Sending stays off until then.
-    number: null,
-    verified: false,
+    // E.164 digits without "+", taken from Sol's own WhatsApp short link.
+    number: '5493512163434',
+    verified: true,
+    // Generic "write to us" text; the cart builds its own detailed message.
+    hello: '¡Hola, Sol! Quiero más info para hacerte un pedido de pastelería ❤️',
   },
-  ordering_enabled: false,
+  // Opens WhatsApp with the order message. With false the cart only offers "Copiar mensaje".
+  ordering_enabled: true,
   express: true,
   theme: {
     ink: '#39252E',        // main text
@@ -66,7 +71,7 @@ const SHOP = {
   // Inquiry fields. All optional: the customer completes only what they know.
   fields: {
     personas: { brief: v => v + (v === 1 ? ' persona' : ' personas'), label: '¿Cuántas personas?', type: 'number', min: 1, max: 300, placeholder: 'Ej.: 12', say: v => `Somos ${v} ${v === 1 ? 'persona' : 'personas'}.` },
-    tema: { brief: v => v, label: 'Temática o colores', type: 'text', max: 80, placeholder: 'Ej.: rosa y oro', say: v => `Me gustaría ${/^(en|con|de|del|tipo|estilo)\s/i.test(v) ? '' : 'en '}${v}` },
+    tema: { brief: v => v, label: 'Temática o colores', type: 'text', max: 80, placeholder: 'Ej.: rosa y oro', say: v => `Me gustaría ${/^(en|con|de|del|tipo|estilo|temática)\s/i.test(v) ? '' : COLOR.test(v) ? 'en ' : 'con temática de '}${v}` },
     frase: { brief: v => 'Frase «' + v + '»', label: 'Frase para la torta', type: 'text', max: 60, placeholder: 'Ej.: Feliz cumple, Cami', say: v => `con la frase «${v}»` },
     nombre: { brief: v => 'Nombre: ' + v, label: 'Nombre en la torta', type: 'text', max: 30, placeholder: 'Ej.: Isabella', say: v => `El nombre para la decoración es ${v}.` },
     edad: { brief: v => 'Número ' + v, label: 'Número o edad', type: 'number', min: 0, max: 120, placeholder: 'Ej.: 5', say: v => `Lleva el número ${v}.` },

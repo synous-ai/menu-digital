@@ -36,9 +36,13 @@ test('only a real https public address is accepted for printing', () => {
   assert.equal(Core.publicUrlProblem('https://sol-libera.example/'), null)
 })
 
-test('the beta ships without a public URL and without live ordering', () => {
-  const { SHOP } = setup()
-  assert.equal(SHOP.publicUrl, '')
-  assert.equal(SHOP.ordering_enabled, false)
-  assert.equal(SHOP.whatsapp.number, null)
+test('the printable QR points to the published catalog and orders go to Sol\'s verified WhatsApp', () => {
+  const { SHOP, Core, QR } = setup()
+  assert.equal(SHOP.publicUrl, 'https://menu-digital-psi-wheat.vercel.app/sol-libera/')
+  assert.equal(Core.publicUrlProblem(SHOP.publicUrl), null)
+  assert.equal(decode(QR, SHOP.publicUrl), SHOP.publicUrl)
+  assert.equal(SHOP.ordering_enabled, true)
+  assert.equal(SHOP.whatsapp.verified, true)
+  assert.match(SHOP.whatsapp.number, /^549351\d{7}$/)
+  assert.match(SHOP.whatsapp.hello, /^¡Hola, Sol!/)
 })

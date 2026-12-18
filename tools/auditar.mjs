@@ -56,10 +56,10 @@ for (const re of leftovers) if (re.test(JSON.stringify(vercel))) fail('vercel.js
 // 6. Prices: the beta ships no invented prices.
 for (const p of products) if (p.price != null) fail(`${p.id}: has a price (${p.price}) that Sol has not confirmed`)
 
-// 7. Beta safety: nothing is published or sent.
-if (SHOP.publicUrl !== '') fail('config.js: publicUrl must stay empty until Sol has a real domain')
-if (SHOP.ordering_enabled !== false) fail('config.js: ordering_enabled must stay false in the beta')
-if (SHOP.whatsapp.number !== null || SHOP.whatsapp.verified !== false) fail('config.js: WhatsApp number must stay unset until Sol confirms it')
+// 7. Beta safety: the QR only uses a public https address; WhatsApp only opens with a verified number.
+if (SHOP.publicUrl !== '' && !/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+\//i.test(SHOP.publicUrl)) fail('config.js: publicUrl must be empty or a public https address ending in /')
+if (typeof SHOP.ordering_enabled !== 'boolean') fail('config.js: ordering_enabled must be true or false')
+if (SHOP.ordering_enabled && !(SHOP.whatsapp.verified === true && /^549\d{10}$/.test(SHOP.whatsapp.number || ''))) fail('config.js: ordering needs a verified Argentine mobile number (549 + 10 digits)')
 
 const size = files.reduce((n, f) => n + statSync(new URL(f, root)).size, 0)
 if (problems.length) {

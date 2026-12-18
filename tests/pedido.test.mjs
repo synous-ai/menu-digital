@@ -129,3 +129,25 @@ test('a phrase without a theme joins the previous sentence instead of standing a
   assert.equal(ctx.Core.sentences(['con la frase «Hola»']), 'Con la frase «Hola».')
   assert.equal(ctx.Core.sentences(['¿Se puede?', 'con la frase «Hola»']), '¿Se puede? Con la frase «Hola».')
 })
+
+test('the theme reads as colors or as a theme, never "en abejitas"', () => {
+  const { SHOP } = setup(), say = SHOP.fields.tema.say
+  assert.equal(say('rosa y blanco'), 'Me gustaría en rosa y blanco')
+  assert.equal(say('tonos pastel'), 'Me gustaría en tonos pastel')
+  assert.equal(say('abejitas'), 'Me gustaría con temática de abejitas')
+  assert.equal(say('Frozen'), 'Me gustaría con temática de Frozen')
+  assert.equal(say('con flores secas'), 'Me gustaría con flores secas')
+})
+
+test('a full cart message lists every product with its details, date, time, express and note', () => {
+  const ctx = setup(), f = (cat, raw) => ctx.Core.cleanFields(ctx.SHOP, cat, raw).values
+  const text = msg(ctx, [
+    { id: 'cumple-abeja', qty: 1, f: f('Infantiles', { nombre: 'Isa', edad: '5', personas: '20', tema: 'abejitas' }) },
+    { id: 'macarons', qty: 1, f: f('Bocados dulces', { unidades: '24', colores: 'pastel' }) },
+    { id: 'box-sorpresa', qty: 2, f: f('Para regalar', { ocasion: 'cumple', dedicatoria: 'Feliz día' }) },
+  ], { time: '10:30', express: true, note: 'Sin frutos secos' })
+  for (const part of ['para el 8 de febrero a las 10:30', 'El nombre para la decoración es Isa.', 'Lleva el número 5.', 'Somos 20 personas.', 'con temática de abejitas',
+    'Serían unas 24 unidades.', 'Colores o sabores: pastel.', '2 × Box sorpresa', 'Es para un cumpleaños.', '«Feliz día»', '¿se puede como pedido express?', 'Aclaración: Sin frutos secos.'])
+    assert.ok(text.includes(part), 'missing: ' + part)
+  assert.equal(encodeURIComponent(text).length > 0 && decodeURIComponent(encodeURIComponent(text)), text)
+})

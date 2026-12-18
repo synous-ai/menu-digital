@@ -152,4 +152,7 @@ body.printing-qr>*:not(#printarea){display:none!important}body.printing-qr #prin
 .cartacts{gap:10px;margin-top:10px}.cartacts .pill{flex:1}.cartacts .textbtn{margin:0;flex:none}
 .edgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:end;margin-bottom:6px}.edform textarea{field-sizing:content;min-height:76px;max-height:200px}.edswitches .switch{min-height:40px}.edacts{gap:10px}.edacts .pill{flex:1;padding-inline:12px}.edform .err:empty{display:none}
 .pad .edacts .pill+.pill{margin-top:0}
+.pad h2{padding-right:44px}.storeinfo h2,.empty h2{padding-right:0}
+.totals{padding:8px 0 12px}.totals>.note:first-child{margin-top:0}@media(min-width:571px){#formcart{padding-bottom:24px}}
+.storeacts{gap:10px;margin-top:10px}.pad .storeacts .pill+.pill{margin-top:0}.storeacts .pill{flex:1;min-width:0;padding-inline:12px}
 .edform{gap:12px}.edform h2{margin:4px 0 0}
