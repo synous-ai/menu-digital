@@ -166,14 +166,15 @@ const Core = (() => {
       sum ? (ask ? `Parcial con precio: ${money(sum, shop)}. Falta cotizar ${ask} ${ask === 1 ? 'producto' : 'productos'}.` : `Total estimado: ${money(sum, shop)}.`) : '',
     ].filter(Boolean)
     const close = sum && !ask ? '¿Tenés disponibilidad para esa fecha? ¿Me confirmás el total?' : '¿Tenés disponibilidad para esa fecha? ¿Me pasarías el presupuesto?'
-    const head = (l, p) => l.qty > 1 ? l.qty + ' × ' + p.title : phraseFor(p, defaultsById, shop)
+    // Several units name the size so Sol knows which one ("2 × Macarons (Caja x 12)")
+    const head = (l, p) => l.qty > 1 ? l.qty + ' × ' + p.title + (p.format ? ' (' + p.format + ')' : '') : phraseFor(p, defaultsById, shop)
     const hello = `¡Hola, ${shop.greet}!`
     if (lines.length === 1) {
       const l = lines[0], p = byId[l.id]
       return [hello, `Quería consultar por ${head(l, p)} para ${when}.`, sentences(answers(l, p, shop)), ...extra, close].filter(Boolean).join(' ')
     }
     const items = lines.map(l => {
-      const p = byId[l.id], price = p.price != null ? ` (${money(p.price * l.qty, shop)})` : ''
+      const p = byId[l.id], price = p.price != null ? ': ' + money(p.price * l.qty, shop) : ''
       return '• ' + cap(head(l, p)) + price + '.' + (answers(l, p, shop).length ? ' ' + sentences(answers(l, p, shop)) : '')
     })
     return [`${hello} Quería consultar por estos productos para ${when}:`, '', ...items, '', ...extra, ...(extra.length ? [''] : []), close].join('\n')

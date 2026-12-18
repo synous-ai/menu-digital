@@ -65,8 +65,8 @@ const SHOP = {
     { name: 'Infantiles', icon: 'PartyPopper', fields: ['nombre', 'edad', 'personas', 'tema'], refPhoto: true },
     { name: 'Tartas y postres', icon: 'ChartPie', fields: ['personas'] },
     { name: 'Para regalar', icon: 'Gift', fields: ['ocasion', 'dedicatoria'] },
-    // Sweet bites are asked by estimated units: no minimums, no boxes.
-    { name: 'Bocados dulces', icon: 'Cookie', fields: ['unidades', 'colores'], units: true, refPhoto: true },
+    // Sweet bites are sold by the box: the quantity stepper sets how many boxes.
+    { name: 'Bocados dulces', icon: 'Cookie', fields: ['colores'], refPhoto: true },
   ],
   // Inquiry fields. All optional: the customer completes only what they know.
   fields: {
@@ -82,7 +82,6 @@ const SHOP = {
       say: (v, phrase) => `Es para ${phrase}.`,
     },
     dedicatoria: { brief: v => 'Dedicatoria «' + v + '»', label: 'Dedicatoria', type: 'text', max: 120, placeholder: 'Ej.: Gracias por todo, ma', say: v => `Con la dedicatoria «${v}».` },
-    unidades: { brief: v => v + (v === 1 ? ' unidad aprox.' : ' unidades aprox.'), label: 'Unidades (aprox.)', type: 'number', min: 1, max: 1000, placeholder: 'Ej.: 24', say: v => `Serían unas ${v} ${v === 1 ? 'unidad' : 'unidades'}.` },
     colores: { brief: v => v, label: 'Colores o sabores', type: 'text', max: 80, placeholder: 'Ej.: rosa y oro', say: v => `Colores o sabores: ${v}.` },
   },
   // How each product is named inside the WhatsApp message. Falls back to «title».
@@ -92,17 +91,17 @@ const SHOP = {
     'box-sorpresa': 'un box sorpresa',
     'cumple-abeja': 'una torta de abejita',
     'rectangular-floral': 'una torta rectangular con flores',
-    macarons: 'macarons',
+    macarons: 'una caja de 12 macarons',
     'torta-cerezas': 'una torta de cerecitas',
     'bandeja-surtida': 'una bandeja de postres',
     'mini-cumple': 'una mini torta en caja',
-    cupcakes: 'cupcakes con moños',
+    cupcakes: 'una caja de 6 cupcakes con moños',
     'rosa-dorado': 'una torta Cumple en rosa y dorado',
     arcoiris: 'una torta Arcoíris de dos pisos',
     'tartas-fruta': 'una tarta con frutas y flores',
     'mini-carita': 'una tortita con carita',
     'rectangular-lazos': 'una torta rectangular con lazos',
-    'paletas-corazon': 'paletas de corazones',
+    'paletas-corazon': 'una caja de 6 paletas de corazones',
     'dos-pisos': 'una torta de dos pisos con flores',
     frutillas: 'una torta con frutillas',
   },
