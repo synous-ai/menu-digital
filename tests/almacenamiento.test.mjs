@@ -41,14 +41,17 @@ test('panel edits apply over the original data and can be restored', () => {
     corazon: { title: '  Corazón grande ', price: 25000, desc: 'Nueva', hidden: false, img: photo, featured: false },
     macarons: { hidden: true, price: -5 },
     cupcakes: { price: 12.5, img: 'javascript:alert(1)', title: '   ' },
+    frutillas: { price: null },
   })
   assert.equal(byId.corazon.title, 'Corazón grande')
   assert.equal(byId.corazon.price, 25000)
   assert.equal(byId.corazon.photos[0].s, photo)
   assert.equal(byId.corazon.featured, false)
   assert.equal(byId.macarons.hidden, true)
-  assert.equal(byId.macarons.price, null)
-  assert.equal(byId.cupcakes.price, null)
+  const base = id => defaults.find(d => d.id === id).price
+  assert.equal(byId.macarons.price, base('macarons'), 'invalid price keeps the original')
+  assert.equal(byId.cupcakes.price, base('cupcakes'), 'non-integer price keeps the original')
+  assert.equal(byId.frutillas.price, null, 'a price can be cleared to «a consultar»')
   assert.equal(byId.cupcakes.title, 'Cupcakes con moños')
   assert.notEqual(byId.cupcakes.photos[0].s, 'javascript:alert(1)')
   Core.applyEdits(products, defaults, {})

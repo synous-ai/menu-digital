@@ -11,9 +11,12 @@ test('the catalog has the 18 products with their stable ids', () => {
   assert.deepEqual(products.map(p => p.id), IDS)
 })
 
-test('no product has an invented price: every price is unknown (null)', () => {
+test('every product carries a sample price in whole pesos and a short size', () => {
   const { products } = setup()
-  for (const p of products) assert.equal(p.price, null, p.id)
+  for (const p of products) {
+    assert.ok(Number.isSafeInteger(p.price) && p.price > 0 && p.price < 1000000, p.id + ' price')
+    assert.ok(typeof p.format === 'string' && p.format.length > 0 && p.format.length <= 24, p.id + ' format')
+  }
 })
 
 test('internal research fields are not shipped to the browser', () => {

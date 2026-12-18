@@ -11,7 +11,7 @@ Requiere Node 20.9 o superior.
 ```bash
 npm install        # solo instala jsqr, que usan los tests del QR
 npm run dev        # http://127.0.0.1:4174/
-npm test           # 32 tests: datos, pedido y mensaje, almacenamiento, QR
+npm test           # 33 tests: datos, pedido y mensaje, almacenamiento, QR
 npm run lint       # sintaxis, archivos referenciados, íconos, restos y configuración segura
 ```
 
@@ -57,13 +57,13 @@ pip install Pillow
 python tools/preparar_sol.py "<ruta>/insumos"
 ```
 
-El script recorta, comprime a WebP (640 y 1200 px), rehace logo y favicon y **sobrescribe `data.js`**. Después corré `npm test` y `npm run lint`.
+El script recorta, comprime a WebP (640 y 1200 px), rehace logo y favicon y **sobrescribe `data.js`** (también borra los precios y medidas de muestra). Después corré `npm test` y `npm run lint`.
 
 ## Datos que Sol tiene que validar antes de publicar de verdad
 
 - Nombres y descripciones de los 18 productos.
 - Autorización para usar cada foto (las del box sorpresa son de una edición anterior).
-- Precios: hoy ninguno está cargado.
+- Precios y medidas: **son de muestra**, inventados para la demo (en `prototipo/data.js`, campos `price` y `format`). Hay que reemplazarlos por los reales.
 - Que los pedidos lleguen bien al WhatsApp +54 9 351 216-3434.
 - Días y horarios de atención, anticipación mínima y condiciones del pedido express.
 - Retiro, envío y formas de pago (la carta no promete ninguno).

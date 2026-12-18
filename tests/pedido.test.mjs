@@ -3,33 +3,46 @@ import assert from 'node:assert/strict'
 import { setup } from './load.mjs'
 
 const TODAY = '2027-01-20'
+// Inquiry mode: the same catalog without prices, as a shop starts before loading them.
+const inquiry = () => { const ctx = setup(); for (const p of ctx.products) p.price = null; return ctx }
 const msg = (ctx, bag, pick = {}) => ctx.Core.message({ bag, byId: ctx.byId, defaultsById: ctx.defaultsById, pick: { date: '2027-02-08', time: '', express: false, note: '', ...pick }, shop: ctx.SHOP, today: TODAY })
 
 test('single inquiry reproduces the reference message word for word', () => {
-  const ctx = setup()
+  const ctx = inquiry()
   const { values } = ctx.Core.cleanFields(ctx.SHOP, 'Tortas', { personas: '12', tema: 'rosa y blanco', frase: 'Feliz cumple, Cami' })
   assert.equal(msg(ctx, [{ id: 'corazon', qty: 1, f: values }]),
     '¡Hola, Sol! Quería consultar por una torta Corazón vintage para el 8 de febrero. Somos 12 personas. Me gustaría en rosa y blanco, con la frase «Feliz cumple, Cami». ¿Tenés disponibilidad para esa fecha? ¿Me pasarías el presupuesto?')
 })
 
-test('an inquiry-only cart never shows $0 or a total', () => {
+test('with sample prices the message carries each price and the estimated total', () => {
   const ctx = setup()
-  const bag = [{ id: 'corazon', qty: 2, f: {} }, { id: 'macarons', qty: 1, f: { unidades: 24 } }]
+  const { values } = ctx.Core.cleanFields(ctx.SHOP, 'Tortas', { personas: '12', tema: 'rosa y blanco', frase: 'Feliz cumple, Cami' })
+  assert.equal(msg(ctx, [{ id: 'corazon', qty: 1, f: values }]),
+    '¡Hola, Sol! Quería consultar por una torta Corazón vintage para el 8 de febrero. Somos 12 personas. Me gustaría en rosa y blanco, con la frase «Feliz cumple, Cami». Total estimado: $48.000. ¿Tenés disponibilidad para esa fecha? ¿Me confirmás el total?')
+  const two = msg(ctx, [{ id: 'corazon', qty: 1, f: {} }, { id: 'macarons', qty: 2, f: {} }])
+  assert.match(two, /• Una torta Corazón vintage: \$48\.000\./)
+  assert.match(two, /• 2 × Macarons \(Caja x 12\): \$30\.000\./)
+  assert.match(two, /Total estimado: \$78\.000\./)
+})
+
+test('an inquiry-only cart never shows $0 or a total', () => {
+  const ctx = inquiry()
+  const bag = [{ id: 'corazon', qty: 2, f: {} }, { id: 'macarons', qty: 1, f: { colores: 'pastel' } }]
   const totals = ctx.Core.compute(bag, ctx.byId)
   assert.deepEqual({ sum: totals.sum, ask: totals.ask, lines: totals.lines }, { sum: 0, ask: 3, lines: 2 })
   const text = msg(ctx, bag)
   assert.doesNotMatch(text, /\$\s?0\b|Total|Parcial/)
-  assert.match(text, /• 2 × Corazón vintage\./)
-  assert.match(text, /• Macarons\. Serían unas 24 unidades\./)
+  assert.match(text, /• 2 × Corazón vintage \(18 cm · 12 porciones\)\./)
+  assert.match(text, /• Una caja de 12 macarons\. Colores o sabores: pastel\./)
   assert.match(text, /¿Me pasarías el presupuesto\?$/)
 })
 
 test('a mixed cart shows the partial amount and how many products need a quote (test price only)', () => {
-  const ctx = setup()
+  const ctx = inquiry()
   ctx.byId.corazon.price = 25000 // price set only inside this test
   const bag = [{ id: 'corazon', qty: 1, f: {} }, { id: 'box-sorpresa', qty: 1, f: { ocasion: 'cumple' } }]
   const text = msg(ctx, bag)
-  assert.match(text, /• Una torta Corazón vintage \(\$25\.000\)\./)
+  assert.match(text, /• Una torta Corazón vintage: \$25\.000\./)
   assert.match(text, /Parcial con precio: \$25\.000\. Falta cotizar 1 producto\./)
   assert.doesNotMatch(text, /Total estimado/)
   ctx.byId['box-sorpresa'].price = 18000
@@ -47,14 +60,14 @@ test('no automatic discount is applied anywhere', () => {
 })
 
 test('two identical cakes with different phrases stay as separate lines; equal answers merge', () => {
-  const ctx = setup()
+  const ctx = inquiry()
   const bag = []
   assert.deepEqual(ctx.Core.addLine(bag, { id: 'corazon', qty: 1, f: { frase: 'Feliz cumple, Cami' } }), { ok: true, merged: false })
   assert.deepEqual(ctx.Core.addLine(bag, { id: 'corazon', qty: 1, f: { frase: 'Feliz cumple, Juli' } }), { ok: true, merged: false })
   assert.deepEqual(ctx.Core.addLine(bag, { id: 'corazon', qty: 2, f: { frase: 'Feliz cumple, Cami' } }), { ok: true, merged: true })
   assert.deepEqual(bag.map(l => [l.f.frase, l.qty]), [['Feliz cumple, Cami', 3], ['Feliz cumple, Juli', 1]])
   const text = msg(ctx, bag)
-  assert.match(text, /• 3 × Corazón vintage\. Con la frase «Feliz cumple, Cami»\./)
+  assert.match(text, /• 3 × Corazón vintage \(18 cm · 12 porciones\)\. Con la frase «Feliz cumple, Cami»\./)
   assert.match(text, /• Una torta Corazón vintage\. Con la frase «Feliz cumple, Juli»\./)
 })
 
@@ -68,16 +81,17 @@ test('quantities are capped at 99 per line', () => {
 
 test('inquiry fields are validated per category without inventing minimums', () => {
   const { Core, SHOP } = setup()
-  assert.deepEqual(Core.cleanFields(SHOP, 'Bocados dulces', { unidades: ' 12 ', colores: '  rosa   y menta ' }).values, { unidades: 12, colores: 'rosa y menta' })
-  assert.equal(Core.cleanFields(SHOP, 'Bocados dulces', { unidades: '1' }).values.unidades, 1)
-  assert.equal(Core.cleanFields(SHOP, 'Bocados dulces', { unidades: '0' }).field, 'unidades')
+  assert.deepEqual(Core.cleanFields(SHOP, 'Bocados dulces', { colores: '  rosa   y menta ', unidades: '12' }).values, { colores: 'rosa y menta' })
+  assert.deepEqual(Core.cleanFields(SHOP, 'Tortas', { personas: ' 12 ' }).values, { personas: 12 })
+  assert.equal(Core.cleanFields(SHOP, 'Tortas', { personas: '1' }).values.personas, 1)
+  assert.equal(Core.cleanFields(SHOP, 'Tortas', { personas: '0' }).field, 'personas')
   assert.equal(Core.cleanFields(SHOP, 'Tortas', { personas: '2.5' }).field, 'personas')
   assert.equal(Core.cleanFields(SHOP, 'Para regalar', { ocasion: 'halloween' }).field, 'ocasion')
   assert.deepEqual(Core.cleanFields(SHOP, 'Tortas', { frase: '', otro: 'x' }).values, {})
 })
 
 test('gift details become sentences of the message', () => {
-  const ctx = setup()
+  const ctx = inquiry()
   const text = msg(ctx, [{ id: 'box-sorpresa', qty: 1, f: { ocasion: 'cumple', dedicatoria: 'Feliz día, ma' } }])
   assert.equal(text, '¡Hola, Sol! Quería consultar por un box sorpresa para el 8 de febrero. Es para un cumpleaños. Con la dedicatoria «Feliz día, ma». ¿Tenés disponibilidad para esa fecha? ¿Me pasarías el presupuesto?')
 })
@@ -110,7 +124,7 @@ test('paused products leave the message and the totals', () => {
   const ctx = setup()
   ctx.byId.corazon.hidden = true
   const bag = [{ id: 'corazon', qty: 1, f: {} }, { id: 'macarons', qty: 1, f: {} }]
-  assert.deepEqual(ctx.Core.compute(bag, ctx.byId), { sum: 0, n: 1, ask: 1, paused: 1, lines: 1 })
+  assert.deepEqual(ctx.Core.compute(bag, ctx.byId), { sum: 15000, n: 1, ask: 0, paused: 1, lines: 1 })
   assert.doesNotMatch(msg(ctx, bag), /Corazón/)
 })
 
@@ -143,11 +157,11 @@ test('a full cart message lists every product with its details, date, time, expr
   const ctx = setup(), f = (cat, raw) => ctx.Core.cleanFields(ctx.SHOP, cat, raw).values
   const text = msg(ctx, [
     { id: 'cumple-abeja', qty: 1, f: f('Infantiles', { nombre: 'Isa', edad: '5', personas: '20', tema: 'abejitas' }) },
-    { id: 'macarons', qty: 1, f: f('Bocados dulces', { unidades: '24', colores: 'pastel' }) },
+    { id: 'macarons', qty: 2, f: f('Bocados dulces', { colores: 'pastel' }) },
     { id: 'box-sorpresa', qty: 2, f: f('Para regalar', { ocasion: 'cumple', dedicatoria: 'Feliz día' }) },
   ], { time: '10:30', express: true, note: 'Sin frutos secos' })
   for (const part of ['para el 8 de febrero a las 10:30', 'El nombre para la decoración es Isa.', 'Lleva el número 5.', 'Somos 20 personas.', 'con temática de abejitas',
-    'Serían unas 24 unidades.', 'Colores o sabores: pastel.', '2 × Box sorpresa', 'Es para un cumpleaños.', '«Feliz día»', '¿se puede como pedido express?', 'Aclaración: Sin frutos secos.'])
+    '2 × Macarons (Caja x 12): $30.000.', 'Colores o sabores: pastel.', '2 × Box sorpresa (Mini torta y bocados): $64.000.', 'Total estimado: $', '¿Me confirmás el total?', 'Es para un cumpleaños.', '«Feliz día»', '¿se puede como pedido express?', 'Aclaración: Sin frutos secos.'])
     assert.ok(text.includes(part), 'missing: ' + part)
   assert.equal(encodeURIComponent(text).length > 0 && decodeURIComponent(encodeURIComponent(text)), text)
 })

@@ -53,8 +53,11 @@ const vercel = JSON.parse(readFileSync(new URL('../vercel.json', root), 'utf8'))
 if (vercel.outputDirectory !== 'prototipo' || vercel.buildCommand !== '' || vercel.installCommand !== '') fail('vercel.json must serve prototipo/ without install or build')
 for (const re of leftovers) if (re.test(JSON.stringify(vercel))) fail('vercel.json: leftover matching ' + re)
 
-// 6. Prices: the beta ships no invented prices.
-for (const p of products) if (p.price != null) fail(`${p.id}: has a price (${p.price}) that Sol has not confirmed`)
+// 6. Prices and sizes: whole pesos (or null = a consultar); every product shows a size.
+for (const p of products) {
+  if (p.price != null && !(Number.isSafeInteger(p.price) && p.price > 0)) fail(`${p.id}: price must be whole pesos or null`)
+  if (!p.format) fail(`${p.id}: missing size (format)`)
+}
 
 // 7. Beta safety: the QR only uses a public https address; WhatsApp only opens with a verified number.
 if (SHOP.publicUrl !== '' && !/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+\//i.test(SHOP.publicUrl)) fail('config.js: publicUrl must be empty or a public https address ending in /')

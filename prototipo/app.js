@@ -63,8 +63,21 @@ function moreBar() {
   const t = matched.length; $('#more').hidden = t <= shown; $('#moreinfo').textContent = 'Mostrando ' + Math.min(shown, t) + ' de ' + t + ' productos'
 }
 // keep=true preserves the "load more" count (e.g. when toggling a like)
+// Mobile filters: the "Filtros" button folds categories and sorting into a panel
+const filtersMQ = matchMedia('(max-width:760px)')
+function setFilters(open) {
+  const p = $('#filterpanel'); p.classList.toggle('open', open); $('#filterbtn').setAttribute('aria-expanded', String(open))
+  p.inert = filtersMQ.matches && !open
+}
+function syncFilters() {
+  const n = (cat !== 'Todo') + (order !== 'popular'), c = $('#fcount')
+  c.textContent = n; c.hidden = !n
+  $('#filterbtn').setAttribute('aria-label', n ? `Filtros: ${n} ${n === 1 ? 'activo' : 'activos'}` : 'Filtros')
+  $('#sortchips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === order)))
+}
 function showGrid(keep) {
   if (!keep) shown = PAGE
+  syncFilters()
   const q = plain($('#q').value.trim())
   const match = products.filter(p => Core.isLead(p, products) && (!favOnly || favorites.has(p.id)) && (cat === 'Todo' || cat === p.category) && Core.groupOf(p, products).some(v => plain([v.title, v.category, v.desc, v.format, v.order ? 'por encargo' : ''].join(' ')).includes(q)))
   if (order === 'alpha') match.sort((a, b) => a.title.localeCompare(b.title, 'es'))
@@ -187,7 +200,7 @@ function fieldsHTML(c, vals) {
 const formValues = () => { const f = $('#detail'); return f ? Object.fromEntries(new FormData(f)) : {} }
 function product(id, { line = null, keepVals = null } = {}) {
   const p = byId[id]; if (!p) return
-  const group = Core.groupOf(p, products), c = catOf(p.category), units = !!c.units
+  const group = Core.groupOf(p, products), c = catOf(p.category)
   editing = line
   const vals = keepVals || (line != null ? bag[line].f : {})
   if (!keepVals) qty = line != null ? bag[line].qty : 1
@@ -199,7 +212,7 @@ function product(id, { line = null, keepVals = null } = {}) {
   ${c.fields.length ? '<small>Completá lo que sepas. Todo es opcional.</small>' : ''}${fieldsHTML(c, vals)}
   ${c.refPhoto ? `<p class="refhint">${icon('Camera')}<span>¿Tenés una foto de referencia? Podés mandarla después por el chat.</span></p>` : ''}
   <p class="cerr" id="oerr" role="alert" hidden></p>
-  ${p.hidden ? '<div class="note">Este producto está pausado por el momento.</div>' : ''}<div class="row">${units ? '' : `<div id="qty">${step(qty)}</div>`}<button class="pill buy" type="submit" ${p.hidden ? 'disabled' : ''}>${p.hidden ? 'Pausado' : line != null ? 'Guardar cambios' : p.price != null ? 'Agregar al pedido' : 'Agregar a la consulta'}</button></div></form></div>`)
+  ${p.hidden ? '<div class="note">Este producto está pausado por el momento.</div>' : ''}<div class="row"><div id="qty">${step(qty)}</div><button class="pill buy" type="submit" ${p.hidden ? 'disabled' : ''}>${p.hidden ? 'Pausado' : line != null ? 'Guardar cambios' : p.price != null ? 'Agregar al pedido' : 'Agregar a la consulta'}</button></div></form></div>`)
   const g = $('#gallery')
   if (g && p.photos.length > 1) g.addEventListener('scroll', () => {
     const i = Math.round(g.scrollLeft / g.clientWidth)
@@ -212,7 +225,7 @@ function product(id, { line = null, keepVals = null } = {}) {
     const { values, error, field } = Core.cleanFields(SHOP, p.category, Object.fromEntries(new FormData(e.target)))
     const err = $('#oerr')
     if (error) { err.textContent = error; err.hidden = false; (e.target.elements[field] && e.target.elements[field].type !== 'hidden' ? e.target.elements[field] : e.target.querySelector(`[data-dd=fld-${field}] .ddbtn`))?.focus(); return }
-    const fresh = { id: p.id, qty: units ? 1 : qty, f: values }
+    const fresh = { id: p.id, qty, f: values }
     if (editing != null) {
       const old = bag.splice(editing, 1)[0], same = bag.find(l => Core.lineKey(l) === Core.lineKey(fresh))
       if (same && same.qty + fresh.qty > Core.MAX_QTY) { bag.splice(editing, 0, old); err.textContent = 'Ya tenés el máximo de 99 unidades con esas opciones.'; err.hidden = false; return }
@@ -247,8 +260,8 @@ function brief(l, p) {
   }).filter(Boolean).join(' · ')
 }
 function lineHTML(l, i) {
-  const p = byId[l.id], c = catOf(p.category), off = p.hidden
-  return `<div class="cartline${off ? ' off' : ''}">${picture(p, '80px')}<div class="lineinfo"><div class="row"><b>${txt(p.title)}</b><div class="lineacts">${off ? '' : `<button class="bare edit" type="button" aria-label="Editar ${txt(p.title)}" data-do="editline" data-id="${i}">${icon('Pencil')}</button>`}<button class="bare trash" type="button" aria-label="Quitar ${txt(p.title)} del pedido" data-do="remove" data-id="${i}">${icon('Trash2')}</button></div></div>${off ? '<span class="offtag">Pausado · no se incluye en la consulta</span>' : ''}<small>${txt(brief(l, p) || 'Sin detalles adicionales')}</small><div class="row">${c.units || off ? '<span></span>' : step(l.qty, i)}<b class="linecost">${p.price != null ? money(p.price * l.qty) : 'A cotizar'}</b></div></div></div>`
+  const p = byId[l.id], off = p.hidden
+  return `<div class="cartline${off ? ' off' : ''}">${picture(p, '80px')}<div class="lineinfo"><div class="row"><b>${txt(p.title)}</b><div class="lineacts">${off ? '' : `<button class="bare edit" type="button" aria-label="Editar ${txt(p.title)}" data-do="editline" data-id="${i}">${icon('Pencil')}</button>`}<button class="bare trash" type="button" aria-label="Quitar ${txt(p.title)} del pedido" data-do="remove" data-id="${i}">${icon('Trash2')}</button></div></div>${off ? '<span class="offtag">Pausado · no se incluye en la consulta</span>' : ''}<small>${txt(brief(l, p) || 'Sin detalles adicionales')}</small><div class="row">${off ? '<span></span>' : step(l.qty, i)}<b class="linecost">${p.price != null ? money(p.price * l.qty) : 'A cotizar'}</b></div></div></div>`
 }
 function expressHTML() {
   const [today] = nowLocal(), isToday = pick.date === today
@@ -411,6 +424,8 @@ document.addEventListener('click', e => {
       $('#dates').innerHTML = dateChips(); closeCal(); refreshPickers()
       const s = $('#dates [aria-checked=true]'); s?.scrollIntoView({ inline: 'center', block: 'nearest' }); if (e.detail === 0) s?.focus({ preventScroll: true }); break
     }
+    case 'filters': setFilters($('#filterbtn').getAttribute('aria-expanded') !== 'true'); break
+    case 'sortby': order = el.dataset.val; ddSet($('[data-dd=sort]'), order); showGrid(); break
     case 'filter': cat = el.dataset.val; $('#cats').querySelectorAll('button').forEach(t => t.setAttribute('aria-pressed', String(t === el))); el.scrollIntoView({ inline: 'nearest', block: 'nearest' }); showGrid(); break
     case 'clear': $('#q').value = ''; $('#finder').hidden = true; showGrid(); break
     case 'like': {
@@ -451,14 +466,16 @@ function chrome() {
   const items = SHOP.ticker
   $('#ticker').innerHTML = items.map(([ic, t], i) => `<span class="${i ? '' : 'on'}">${icon(ic)}${txt(t)}</span>`).join('')
   $('#location').innerHTML = `<button class="storecard" data-do="store" aria-label="Cómo pedir: ${txt(SHOP.city)}, pedidos de ${txt(SHOP.days.toLowerCase())}. Ver más"><span class="pin">${icon('MapPin')}</span><span class="info"><small>Cómo pedir</small><b>${txt(SHOP.city)}</b><em>Pedidos de ${txt(SHOP.days.toLowerCase())}</em></span><span class="go">${icon('ChevronRight')}</span></button>`
-  $('#footer').innerHTML = `<div class="fgrid"><div class="fbrand"><img class="logo" src="${SHOP.logo}" alt="${txt(SHOP.name)}" width="505" height="336" loading="lazy"><p>${txt(SHOP.tagline)} Tortas, tartas, box sorpresa y bocados dulces a pedido.</p></div>
+  $('#footer').innerHTML = `<div class="fgrid"><div class="fbrand"><img class="logo" src="${SHOP.logo}" alt="${txt(SHOP.name)}" width="505" height="336" loading="lazy"></div>
   <div class="fcol"><h3>Pedidos</h3><div class="frow">${icon('CalendarDays')}${txt(SHOP.days)}</div><div class="frow">${icon('MapPin')}${txt(SHOP.city)}</div>${SHOP.express ? `<div class="frow">${icon('Zap')}Express sujeto a confirmación</div>` : ''}</div>
   <div class="fcol"><h3>Seguinos</h3><a class="frow" target="_blank" rel="noopener noreferrer" href="${SHOP.instagram.url}">${icon('Instagram')}${txt(SHOP.instagram.handle)}</a>${ordering() ? `<a class="frow" target="_blank" rel="noopener noreferrer" href="${waLink(SHOP.whatsapp.hello)}">${icon('WhatsApp')}Escribinos por WhatsApp</a>` : ''}</div></div>
-  <div class="fbottom">© ${new Date().getFullYear()} ${txt(SHOP.name)} · ${txt(SHOP.descriptor)} · ${txt(SHOP.city)} · Versión beta</div>`
+  <div class="fbottom">© ${new Date().getFullYear()} ${txt(SHOP.name)} · ${txt(SHOP.descriptor)} · ${txt(SHOP.city)}</div>`
 }
 function boot() {
   chrome()
   $('#sort').innerHTML = ddHTML('sort', 'Ordenar productos', SORTS().map(([v, t]) => ({ v, t })), order, { ic: 'ArrowUpDown' })
+  $('#sortchips').innerHTML = SORTS().map(([v, t]) => `<button type="button" class="cat" data-do="sortby" data-val="${v}" aria-pressed="${order === v}">${txt(t)}</button>`).join('')
+  setFilters(false); filtersMQ.addEventListener('change', () => setFilters($('#filterpanel').classList.contains('open')))
   const cats = $('#cats'); cats.addEventListener('scroll', catState, { passive: true })
   if ('ResizeObserver' in window) new ResizeObserver(catState).observe(cats); else addEventListener('resize', catState)
   // swipeable hero (touch/pen only; vertical scrolling stays native thanks to touch-action:pan-y)
