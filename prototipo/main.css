@@ -127,3 +127,5 @@ footer{background:#e7f5fa;padding:48px 0 34px}
 .item .pict{z-index:2}
 .trash{color:#dc2626;border-radius:10px;transition:background .16s,transform .16s}.trash .ic{width:19px;height:19px}
 @media(hover:hover){.trash:hover{background:#fef2f2}}
+/* Logo: the image is the full lockup; center the icon by its own bounds (x 125-293, y 51-283 of 420) so the waves are never clipped */
+.mark img{top:50%;left:50%;width:auto;height:170%;transform:translate(-49.76%,-39.76%)}.mark{clip-path:none}

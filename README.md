@@ -4,6 +4,15 @@
 
 Hacé doble clic en demo/index.html en tu computadora. Para probar el editor, agregá `#panel` al final de esa dirección. Si tu navegador limita el almacenamiento al abrir archivos locales, iniciá la demo con Node como se indica abajo.
 
+## Catálogos publicados
+
+| Dirección | Catálogo | Carpeta |
+|---|---|---|
+| https://menu-digital-psi-wheat.vercel.app/ y /etiopia | Etiopía | prototipo/ |
+| https://menu-digital-psi-wheat.vercel.app/sol-libera/ | Sol Libera (beta) | prototipo/sol-libera/ |
+
+Sol Libera se desarrolla en la rama `sol-libera` (código, tests y herramientas). Para publicar un cambio, copiá su `prototipo/` a `prototipo/sol-libera/` en esta rama. Las rutas están en `vercel.json`.
+
 ## Abrí el proyecto
 
 1. Descomprimí el ZIP completo. En VS Code elegí **Archivo → Abrir carpeta → Eleva**, la que contiene CLAUDE.md.
