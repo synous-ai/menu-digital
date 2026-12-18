@@ -1,12 +1,18 @@
 {
-  "name": "eleva-etiopia-referencia",
+  "name": "sol-libera-beta-1",
   "private": true,
-  "version": "1.0.0",
-  "description": "Demostración de Etiopía y referencia para construir Eleva Cartas.",
+  "version": "0.1.0",
+  "description": "Carta digital de Sol Libera, pastelería en Córdoba capital (beta).",
   "scripts": {
     "start": "node tools/servir.mjs",
     "dev": "node tools/servir.mjs",
-    "test": "node --test tools/referencia.test.mjs"
+    "test": "node --test tests/",
+    "lint": "node tools/auditar.mjs"
   },
-  "engines": { "node": ">=20.9" }
+  "engines": {
+    "node": ">=20.9"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0"
+  }
 }

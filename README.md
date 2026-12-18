@@ -1,31 +1,66 @@
-# Eleva · Web de Etiopía y proyecto para Claude Code
+# Sol Libera · Carta digital (beta)
 
-## Abrí la web
+Carta digital de **Sol Libera | Pastelería** (Córdoba capital). Sitio estático en JavaScript sin dependencias de ejecución ni paso de build: lo que está en `prototipo/` es exactamente lo que se publica.
 
-Hacé doble clic en demo/index.html en tu computadora. Para probar el editor, agregá `#panel` al final de esa dirección. Si tu navegador limita el almacenamiento al abrir archivos locales, iniciá la demo con Node como se indica abajo.
+Es una beta para mostrar: no tiene backend, no envía pedidos y los precios figuran como «Consultar precio».
 
-## Abrí el proyecto
+## Uso local
 
-1. Descomprimí el ZIP completo. En VS Code elegí **Archivo → Abrir carpeta → Eleva**, la que contiene CLAUDE.md.
-2. Con Node.js 20.9 o posterior, ejecutá `npm run dev` en la terminal de esa carpeta. No hace falta instalar paquetes para esta demostración.
-3. Abrí [la carta](http://127.0.0.1:4173/) y [el panel](http://127.0.0.1:4173/#panel). Para parar el servidor, usá Ctrl+C. Con `npm test` se verifican el catálogo y los cálculos. Para el importador usá `python tools/test_preparar_catalogo.py` con Python 3.10 o posterior. En Windows podés usar py en lugar de python.
-4. Iniciá Claude Code en esa misma carpeta y pegá el texto del siguiente bloque.
+Requiere Node 20.9 o superior.
 
-## Primer mensaje para Claude
+```bash
+npm install        # solo instala jsqr, que usan los tests del QR
+npm run dev        # http://127.0.0.1:4174/
+npm test           # 30 tests: datos, pedido y mensaje, almacenamiento, QR
+npm run lint       # sintaxis, archivos referenciados, íconos, restos y configuración segura
+```
 
-> Leé CLAUDE.md, ESTADO.md y Prompt_Eleva_Claude.md completos. Revisá la web que ya está en demo/ y conservá su diseño y recorrido móvil. Implementá las fases 0 a 2 en producto/. Quiero ver dos negocios independientes, cada uno con login y edición persistente de su propia carta, y una cuenta de Cielo que administre ambos. Usá la Pavlova para probar todo el recorrido y la Chocotorta para verificar el aislamiento. Mantené WhatsApp y correo simulados. Ejecutá las pruebas, actualizá ESTADO.md y dejame los comandos para levantarlo en Windows. Avanzá con código y verificaciones.
+- **Carta:** `http://127.0.0.1:4174/`
+- **Panel (demo):** `http://127.0.0.1:4174/#panel`
+- Otro puerto: `PORT=4180 npm run dev`. El servidor escucha solo en `127.0.0.1`.
 
-## Qué recibiste
+## Publicación
 
-| Ruta | Contenido |
-|---|---|
-| demo/ | Referencia original de la web, el panel local, fotos optimizadas, fuentes e iconos. |
-| datos/ | Catálogo de Etiopía ya depurado y segundo comercio ficticio para pruebas. |
-| Prompt_Eleva_Claude.md | Especificación técnica, etapas, reglas y pruebas de aceptación. |
-| CLAUDE.md y ESTADO.md | Contexto y avance para retomar el desarrollo entre sesiones. |
-| docs/ | Investigación, decisiones de producto, guion de presentación y alta del siguiente prospecto. |
-| tools/ | Servidor estático local, preparador de ZIP y pruebas. |
+Vercel publica la carpeta `prototipo/` tal cual (ver `vercel.json`: sin instalación ni build, con `noindex`). Cada push a la rama `sol-libera` genera una vista previa. Esta rama no se debe fusionar con `main`.
 
-**Separá la demostración del producto real.** El panel de esta web guarda cambios en el navegador donde se hicieron. El carrito genera texto para copiar. El proyecto de servidor y sus cuentas se construyen siguiendo las instrucciones. Comanda se obtiene durante esa implementación. El ZIP incluye el código de la demo y el material de trabajo de Eleva.
+## Dónde se configura
 
-Para enviarle una muestra a un cliente, usá la versión de demostración o una grabación. El paquete de desarrollo incluye información de trabajo interna. Conservá las licencias de demo/type/ y mantené el material de cada marca en un ámbito privado hasta tener su autorización de publicación.
+Todo lo que cambia de un negocio a otro está en **`prototipo/config.js`**:
+
+| Qué | Campo |
+| --- | --- |
+| Nombre, ciudad, días de pedido, textos del ticker | `name`, `city`, `days`, `ticker` |
+| Colores de la marca | `theme` |
+| Categorías y preguntas de cada una (personas, frase, dedicatoria…) | `categories`, `fields` |
+| Productos destacados del inicio | `featured` |
+| Instagram | `instagram` |
+| WhatsApp y envío directo | `whatsapp.number`, `whatsapp.verified`, `ordering_enabled` |
+| Dirección pública para el QR imprimible | `publicUrl` |
+| Pedido express | `express` |
+
+Mientras `ordering_enabled` sea `false` (o falte el número verificado), la carta arma el mensaje y ofrece **Copiar mensaje**, sin abrir WhatsApp. El QR del panel solo se genera con una dirección `https://` real; con `publicUrl` vacío muestra un aviso.
+
+## Panel
+
+`#panel` permite cambiar foto, nombre, descripción y precio (o dejarlo «a consultar»), pausar o reactivar productos, mostrarlos en el inicio y restaurar el original. **Los cambios se guardan solo en el navegador donde se hacen** (`localStorage`, bajo `sol-libera:beta1:`): no se sincronizan entre dispositivos ni modifican lo publicado.
+
+## Reemplazar fotos o productos
+
+Los productos están en `prototipo/data.js` y las fotos en `prototipo/img/productos/`. Para regenerarlos desde la carpeta de insumos (fotos originales y `sol-libera.json`):
+
+```bash
+pip install Pillow
+python tools/preparar_sol.py "<ruta>/insumos"
+```
+
+El script recorta, comprime a WebP (640 y 1200 px), rehace logo y favicon y **sobrescribe `data.js`**. Después corré `npm test` y `npm run lint`.
+
+## Datos que Sol tiene que validar antes de publicar de verdad
+
+- Nombres y descripciones de los 18 productos.
+- Autorización para usar cada foto (las del box sorpresa son de una edición anterior).
+- Precios: hoy ninguno está cargado.
+- Número de WhatsApp para recibir pedidos.
+- Días y horarios de atención, anticipación mínima y condiciones del pedido express.
+- Retiro, envío y formas de pago (la carta no promete ninguno).
+- Dominio definitivo para el QR impreso.
