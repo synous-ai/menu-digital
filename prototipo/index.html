@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-AR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dff3fa"><meta name="robots" content="noindex,nofollow">
+<title>Etiopía · Pastelería de autor en Pinamar</title>
+<link rel="icon" href="img/logo.webp">
+<link rel="stylesheet" href="main.css">
+</head><body>
+<div class="benefit"><i data-icon="Sun"></i>10% de descuento pagando en efectivo<i data-icon="Sun"></i></div>
+<header><div class="wrap row head">
+<button class="brand row" data-do="home" aria-label="Etiopía, inicio"><span class="mark"><img src="img/logo.webp" alt=""></span>Etiopía</button>
+<nav class="row"><button data-do="home" class="navsel">Catálogo</button><button data-do="store">Nuestro local</button></nav>
+<div class="row actions"><button class="bare" data-do="search" aria-label="Buscar productos"><i data-icon="Search"></i></button><button class="bare" data-do="favorites" aria-label="Mis favoritos"><i data-icon="Heart"></i><b id="favdot" hidden></b></button><button class="pill" id="cart" data-do="cart" aria-label="Mi pedido"><i data-icon="ShoppingBag"></i><span>Mi pedido</span><strong id="count">0</strong></button></div>
+</div></header>
+<main class="wrap">
+<section class="hero" aria-label="Selección de pastelería">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="curve" clipPathUnits="objectBoundingBox"><path d="M.113,0 C.17,.32 -.06,.57 .06,1 H1 V0 Z"/></clipPath></defs></svg>
+<div class="heroart" id="heroart"></div>
+<svg class="waves" viewBox="0 0 330 140" fill="none" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-width="3.3"><path d="M1 92C72 20 135 151 232 53S315 -7 330 6M1 113C72 41 135 172 232 74S315 14 330 27M1 134C72 62 135 193 232 95S315 35 330 48"/></svg>
+<div class="herobody" id="heroText"></div>
+<div class="row heronav"><button class="round" data-do="prev" aria-label="Destacado anterior"><i data-icon="ChevronLeft"></i></button><button class="round" data-do="next" aria-label="Destacado siguiente"><i data-icon="ChevronRight"></i></button></div>
+<div class="row dots" id="dots"></div>
+</section>
+<div class="location"><button class="row" data-do="store"><i data-icon="MapPin"></i>Argos 1780, Pinamar <i data-icon="ChevronDown"></i></button></div>
+<section id="catalog">
+<div class="row titles"><h2 id="heading">Nuestro catálogo</h2><label class="sort row"><i data-icon="ArrowUpDown"></i><span id="sortText">Destacados</span><i data-icon="ChevronDown"></i><select id="ordering" aria-label="Ordenar productos"><option value="popular">Destacados</option><option value="low">Menor precio</option><option value="high">Mayor precio</option><option value="alpha">Alfabético</option></select></label></div>
+<div class="row find" hidden id="finder"><i data-icon="Search"></i><input id="q" type="search" autocomplete="off" placeholder="Buscá por producto o ingrediente" aria-label="Producto o ingrediente"><button data-do="clear" class="bare" aria-label="Cerrar búsqueda"><i data-icon="X"></i></button></div>
+<div id="cats" class="row categories"></div>
+<div id="results" aria-live="polite" class="sr"></div>
+<div class="grid" id="grid"></div>
+</section>
+</main>
+<footer><div class="wrap row"><div><b>Etiopía · Pinamar</b><small>Pastelería de autor y café para llevar.</small></div><button data-do="store" class="row"><i data-icon="MapPin"></i>Argos 1780 · Todos los días de 9 a 20 h</button><span>Catálogo de prueba</span></div></footer>
+<button id="floatcart" class="pill" data-do="cart" hidden></button>
+<dialog id="modal" aria-labelledby="title"></dialog>
+<div class="toast" role="status" id="toast"></div>
+<script src="data.js"></script><script src="panel.js"></script><script src="app.js"></script>
+</body></html>

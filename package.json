@@ -1,0 +1,12 @@
+{
+  "name": "eleva-etiopia-referencia",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Demostración de Etiopía y referencia para construir Eleva Cartas.",
+  "scripts": {
+    "start": "node tools/servir.mjs",
+    "dev": "node tools/servir.mjs",
+    "test": "node --test tools/referencia.test.mjs"
+  },
+  "engines": { "node": ">=20.9" }
+}

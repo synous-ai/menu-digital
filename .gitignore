@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.next/
+__pycache__/
+*.pyc
+*.log
+*.zip
+*.sqlite*
+.DS_Store
+Thumbs.db
+/prospectos/
+/copias/
+/producto/data/
+/datos/etiopia.normalizado.json
