@@ -176,7 +176,7 @@ function cart(){
  show(`<form class="pad" id="formcart"><h2 id="title">Mi pedido</h2>
  ${bag.map(({n,qty,opt},i)=>`<div class="cartline">${picture(products[n])}<div class="lineinfo"><div class="row"><b>${products[n].title}</b><button class="bare" type="button" aria-label="Quitar ${products[n].title}" data-do="remove" data-id="${i}">${icon('X')}</button></div><small>${[vname(n),...opt,products[n].order?'Solo por encargo':''].filter(Boolean).map(txt).join(' · ')}</small><div class="row">${step(qty,i)}<b>${products[n].price?money(products[n].price*qty):'A consultar'}</b></div></div></div>`).join('')}
  <h3>Retiro en el local</h3><small style="margin-bottom:14px">Argos 1780, Pinamar · Todos los días de ${HOURS}</small>
- <div class="label" id="datelabel">Fecha deseada</div><div class="dates" id="dates" role="radiogroup" aria-labelledby="datelabel">${dateChips()}</div>
+ <div class="label" id="datelabel">Fecha deseada</div><div class="dates" id="dates" role="radiogroup" aria-labelledby="datelabel">${dateChips()}</div><div class="calwrap" id="calwrap" role="group" aria-label="Elegir otra fecha" hidden></div>
  <div class="label timelabel">Hora deseada</div><div id="timebox">${timeDD()}</div><p class="cerr" id="cerr" role="alert" hidden></p>
  <label><span class="label">Aclaraciones (opcional)</span><input id="note" type="text" maxlength="180" placeholder="Algún detalle sobre tu pedido" value="${txt(pick.note)}"></label>
  <h3>Forma de pago</h3><div class="choices">${['A coordinar','Efectivo · 10% OFF'].map((k,i)=>`<label class="choice"><input type="radio" name="pay" value="${i}" ${!!i===pick.cash?'checked':''}><span>${k}</span></label>`).join('')}</div>
@@ -213,10 +213,48 @@ function dateList(){
  })
 }
 function dateChips(){
- const l=dateList();if(!l.some(o=>o.v===pick.date))pick.date=''
- const first=(l.find(o=>o.v===pick.date)||l.find(o=>!o.off)).v
- return l.map(o=>`<button type="button" role="radio" class="day" data-do="date" data-date="${o.v}" aria-checked="${o.v===pick.date}" tabindex="${o.v===first?0:-1}" aria-label="${txt(o.long)}" ${o.off?'disabled':''}><span>${o.top}</span><b>${o.day}</b></button>`).join('')
+ const l=dateList(),{max}=calRange()
+ if(pick.date&&!l.some(o=>o.v===pick.date)&&(pick.date<l[0].v||pick.date>max))pick.date=''
+ const extra=pick.date&&!l.some(o=>o.v===pick.date)?pick.date:''
+ const first=extra||(l.find(o=>o.v===pick.date)||l.find(o=>!o.off)).v
+ let html=l.map(o=>`<button type="button" role="radio" class="day" data-do="date" data-date="${o.v}" aria-checked="${o.v===pick.date}" tabindex="${o.v===first?0:-1}" aria-label="${txt(o.long)}" ${o.off?'disabled':''}><span>${o.top}</span><b>${o.day}</b></button>`).join('')
+ if(extra){const dt=new Date(extra+'T00:00:00Z'),f=o=>dt.toLocaleDateString('es-AR',{...o,timeZone:'UTC'}).replace('.',''),wd=f({weekday:'short'})
+  html+=`<button type="button" role="radio" class="day custom" data-do="date" data-date="${extra}" aria-checked="true" tabindex="0" aria-label="${txt(f({weekday:'long',day:'numeric',month:'long'}))}"><span>${wd[0].toUpperCase()+wd.slice(1)}</span><b>${dt.getUTCDate()}<small> ${f({month:'short'})}</small></b></button>`}
+ return html+`<button type="button" class="day other" data-do="cal" aria-expanded="false" aria-controls="calwrap">${icon('CalendarDays')}<span>Otra fecha</span></button>`
 }
+// Inline month calendar for pickup dates beyond the 14 quick chips
+const CAL_MAX=180;let calYM=[0,0]
+const isoUTC=(y,m,d)=>new Date(Date.UTC(y,m,d)).toISOString().slice(0,10)
+const addDays=(v,n)=>{const [y,m,d]=v.split('-').map(Number);return isoUTC(y,m-1,d+n)}
+function calRange(){const [today,t]=nowBA();return {today,min:slots.some(s=>s>t)?today:addDays(today,1),max:addDays(today,CAL_MAX)}}
+function calHTML(){
+ const {today,min,max}=calRange(),[y,m]=calYM,start=new Date(Date.UTC(y,m,1)),lead=(start.getUTCDay()+6)%7,dim=new Date(Date.UTC(y,m+1,0)).getUTCDate()
+ const mon=start.toLocaleDateString('es-AR',{month:'long',timeZone:'UTC'}),title=mon[0].toUpperCase()+mon.slice(1)+' '+y,prevOk=isoUTC(y,m,0)>=min,nextOk=isoUTC(y,m+1,1)<=max
+ let cells='<span></span>'.repeat(lead)
+ for(let d=1;d<=dim;d++){const v=isoUTC(y,m,d),off=v<min||v>max,long=new Date(Date.UTC(y,m,d)).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})
+  cells+=`<button type="button" class="calday" data-do="calpick" data-date="${v}" aria-label="${long}" aria-pressed="${v===pick.date}"${v===today?' data-today':''}${off?' disabled':''}>${d}</button>`}
+ return `<div class="calhead"><button type="button" class="round" data-do="calprev" aria-label="Mes anterior"${prevOk?'':' disabled'}>${icon('ChevronLeft')}</button><b aria-live="polite">${title}</b><button type="button" class="round" data-do="calnext" aria-label="Mes siguiente"${nextOk?'':' disabled'}>${icon('ChevronRight')}</button></div><div class="calgrid">${['L','M','M','J','V','S','D'].map(d=>`<span class="calwd" aria-hidden="true">${d}</span>`).join('')}${cells}</div>`
+}
+function calFocus(v){($(`#calwrap [data-date="${v}"]:not(:disabled)`)||$('#calwrap .calday:not(:disabled)'))?.focus({preventScroll:true})}
+function openCal(kb){
+ const w=$('#calwrap'),{min}=calRange(),base=pick.date||min,[y,m]=base.split('-').map(Number);calYM=[y,m-1]
+ w.innerHTML=calHTML();w.hidden=false;$('#dates .other').setAttribute('aria-expanded','true')
+ requestAnimationFrame(()=>w.classList.add('open'));w.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'});if(kb)calFocus(base)
+}
+function closeCal(refocus){
+ const w=$('#calwrap');if(!w||w.hidden)return
+ w.classList.remove('open');$('#dates .other')?.setAttribute('aria-expanded','false')
+ const done=()=>{if(!w.classList.contains('open'))w.hidden=true};calm()?done():setTimeout(done,200)
+ if(refocus)$('#dates .other')?.focus()
+}
+document.addEventListener('keydown',e=>{
+ const w=e.target.closest?.('#calwrap');if(!w)return
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeCal(true);return}
+ const b=e.target.closest('.calday'),step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!b||!step)return
+ e.preventDefault();const v=addDays(b.dataset.date,step),{min,max}=calRange();if(v<min||v>max)return
+ const [y,m]=v.split('-').map(Number);if(y!==calYM[0]||m-1!==calYM[1]){calYM=[y,m-1];w.innerHTML=calHTML()}
+ calFocus(v)
+})
 function message(){
  const {sum,total,ask,off}=compute()
  return ['¡Hola, Etiopía! Quisiera consultar por este pedido para retirar en Argos 1780.','',
@@ -258,7 +296,12 @@ document.addEventListener('click',async e=>{
  case 'date':{pick.date=el.dataset.date;const [today,t]=nowBA()
    $('#dates').querySelectorAll('[role=radio]').forEach(b=>{const on=b===el;b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1})
    if(pick.time&&pick.date===today&&pick.time<=t)pick.time=''
-   $('#timebox').innerHTML=timeDD();$('#cerr').hidden=true;el.scrollIntoView({inline:'nearest',block:'nearest'});break}
+   $('#timebox').innerHTML=timeDD();$('#cerr').hidden=true;closeCal();el.scrollIntoView({inline:'nearest',block:'nearest'});break}
+ case 'cal':$('#calwrap').hidden?openCal(e.detail===0):closeCal();break
+ case 'calprev':case 'calnext':{const d=new Date(Date.UTC(calYM[0],calYM[1]+(op==='calnext'?1:-1),1));calYM=[d.getUTCFullYear(),d.getUTCMonth()];$('#calwrap').innerHTML=calHTML();($('#calwrap [data-do='+op+']:not(:disabled)')||$('#calwrap .calday:not(:disabled)'))?.focus({preventScroll:true});break}
+ case 'calpick':{pick.date=el.dataset.date;const [today,t]=nowBA();if(pick.time&&pick.date===today&&pick.time<=t)pick.time=''
+   $('#dates').innerHTML=dateChips();closeCal();$('#timebox').innerHTML=timeDD();$('#cerr').hidden=true
+   const s=$('#dates [aria-checked=true]');s?.scrollIntoView({inline:'center',block:'nearest'});if(e.detail===0)s?.focus({preventScroll:true});break}
  case 'filter':cat=el.dataset.val;$('#cats').querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===el)));el.scrollIntoView({inline:'nearest',block:'nearest'});showGrid();break
  case 'clear':$('#q').value='';$('#finder').hidden=true;showGrid();break
  case 'like':{const on=!favorites.has(n);on?favorites.add(n):favorites.delete(n);save('likes',[...favorites])
