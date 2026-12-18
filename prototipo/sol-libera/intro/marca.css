@@ -1,0 +1,70 @@
+/* Sol Libera brand intro: "from the whisk to the lettering".
+   The logo is cut into layers packed in one atlas (img/intro/capas.webp, 512x264). Each layer sits at its
+   place in the 505x336 logo, so the stacked layers redraw the logo exactly; the choreography only moves them.
+   Timeline after play (ms): whisk stirs 40-800 · lettering is written 240-960 · bouquets bloom 640-1140 ·
+   buds pop 860-1340 · PASTELERÍA rises 900-1220 · hand-over at 1500, while the
+   backdrop slides down behind a wavy icing edge, the same exit as every menu (config: SHOP.intro in config.js).
+   Under prefers-reduced-motion main.css drops every animation, so the full logo simply shows, then fades. */
+.intro{--intro-bg:var(--paper,#FFFAF6)}
+
+/* The icing: a wavy edge riding on top of the backdrop, hidden above the screen until the backdrop leaves. */
+.tide-edge{position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:clamp(48px,7vh,80px);display:block;overflow:visible}
+.tide-band{fill:var(--pale,#F9E3E5)}
+.tide-body{fill:var(--paper,#FFFAF6)}
+.tide-line{fill:none;stroke:var(--rose,#F6A7AC);stroke-width:2;vector-effect:non-scaling-stroke}
+
+.sol-art{position:relative;width:min(76vw,420px,calc(46vh * 505 / 336));aspect-ratio:505/336;margin-bottom:4vh}
+@supports (height:1dvh){.sol-art{width:min(76vw,420px,calc(46dvh * 505 / 336))}}
+@supports not (aspect-ratio:1/1){.sol-art:before{content:"";display:block;padding-top:66.535%}} /* iOS 14 and older */
+.sol-art .lyr{position:absolute;background-image:url(../img/intro/capas.webp);background-repeat:no-repeat}
+
+/* Layer boxes, in % of the logo; atlas offsets in % of the free space (generated from the atlas map). */
+.l-whisk{left:39.406%;top:10.714%;width:35.644%;height:24.107%;background-size:284.444% 325.926%;background-position:0% 90.71%}
+.l-bouquet-top{left:58.614%;top:5.06%;width:16.832%;height:22.024%;background-size:602.353% 356.757%;background-position:42.623% 87.368%}
+.l-bud-1{left:65.149%;top:7.738%;width:3.168%;height:4.464%;background-size:3200% 1760%;background-position:0% 100%}
+.l-bud-2{left:62.574%;top:21.429%;width:3.564%;height:5.06%;background-size:2844.444% 1552.941%;background-position:93.725% 67.206%}
+.l-letters{left:3.366%;top:37.202%;width:93.267%;height:48.81%;background-size:108.705% 160.976%;background-position:0% 0%}
+.l-bouquet-bottom{left:21.98%;top:72.917%;width:15.05%;height:22.024%;background-size:673.684% 356.757%;background-position:61.697% 87.368%}
+.l-bud-3{left:27.525%;top:75.893%;width:2.97%;height:4.762%;background-size:3413.333% 1650%;background-position:97.183% 66.935%}
+.l-bud-4{left:23.564%;top:87.798%;width:2.97%;height:4.464%;background-size:3413.333% 1760%;background-position:3.622% 100%}
+.l-tag{left:62.772%;top:85.417%;width:22.574%;height:8.333%;background-size:449.123% 942.857%;background-position:87.186% 70.339%}
+
+/* Choreography: runs only once the gate says play (assets decoded), and holds each layer hidden until its turn. */
+.intro-play .l-whisk{transform-origin:99% 7%;animation:sol-stir 760ms cubic-bezier(0.37,0,0.63,1) 40ms both}
+.intro-play .l-letters{-webkit-mask:linear-gradient(100deg,#000 45%,transparent 55%) 0 0/240% 100% no-repeat;mask:linear-gradient(100deg,#000 45%,transparent 55%) 0 0/240% 100% no-repeat;animation:sol-write 720ms cubic-bezier(0.37,0,0.63,1) 240ms both}
+.intro-play .l-bouquet-bottom{transform-origin:58% 78%;animation:sol-bloom 400ms cubic-bezier(0.34,1.56,0.64,1) 640ms both}
+.intro-play .l-bouquet-top{transform-origin:28% 92%;animation:sol-bloom 400ms cubic-bezier(0.34,1.56,0.64,1) 740ms both}
+.intro-play .l-bud-1,.intro-play .l-bud-2,.intro-play .l-bud-3,.intro-play .l-bud-4{animation:sol-pop 300ms cubic-bezier(0.34,1.56,0.64,1) both}
+.intro-play .l-bud-1{animation-delay:860ms}
+.intro-play .l-bud-2{animation-delay:920ms}
+.intro-play .l-bud-3{animation-delay:980ms}
+.intro-play .l-bud-4{animation-delay:1040ms}
+.intro-play .l-tag{animation:sol-rise 320ms cubic-bezier(0.23,1,0.32,1) 900ms both}
+
+/* A damped stir around the handle: each swing smaller than the last. */
+@keyframes sol-stir{
+  0%{opacity:0;transform:rotate(-9deg)}
+  14%{opacity:1}
+  32%{transform:rotate(6deg)}
+  54%{transform:rotate(-3.5deg)}
+  76%{transform:rotate(1.5deg)}
+  100%{opacity:1;transform:rotate(0)}
+}
+/* The lettering is written left to right behind a soft slanted edge. The mask rests fully open (0 0), so the
+   lettering shows when animations are off; the animation's backwards fill keeps it closed until its turn. */
+@keyframes sol-write{
+  from{-webkit-mask-position:100% 0;mask-position:100% 0}
+  to{-webkit-mask-position:0 0;mask-position:0 0}
+}
+@keyframes sol-bloom{
+  from{opacity:0;transform:scale(.72) rotate(-14deg)}
+  to{opacity:1;transform:none}
+}
+@keyframes sol-pop{
+  from{opacity:0;transform:scale(.5) rotate(-120deg)}
+  to{opacity:1;transform:none}
+}
+@keyframes sol-rise{
+  from{opacity:0;transform:translateY(45%)}
+  to{opacity:1;transform:none}
+}

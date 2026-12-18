@@ -124,7 +124,8 @@ Base descartable: `$env:DATA_DIR="C:\ruta\temporal"` antes de la semilla y de `n
 - Una vez por sesión del navegador (`sessionStorage`, clave `etio:v1:intro`); nunca en `#panel`; `?previewLoader=true` la repite. Un toque la saltea. Con movimiento reducido solo hay un fundido.
 - Pruebas (en esta PC, Chrome headless): fotogramas a 320, 360, 390, 768, 844 × 390 y 1440 px; aterrizaje en el header con error menor a 1 px; sin repetición al recargar; nada en `#panel`; red lenta (Slow 3G + CPU ×4) y salto con toque; sin errores de consola; frame más largo 50 ms con CPU ×6. `npm test` 7/7.
 - Probarla: `python -m http.server 4175 --bind 127.0.0.1 -d prototipo` y abrir `http://127.0.0.1:4175/?previewLoader=true` (`npm run dev` sirve `demo/`, no `prototipo/`).
-- `prototipo/` volvió a los filtros de categorías anteriores (se deshizo el botón «Filtros» de mobile).
+- **Sol Libera tiene la misma intro** (`prototipo/sol-libera/intro/`, config `SHOP.intro` en `config.js`, capas del logo en `img/intro/capas.webp`): mismo motor, mismo vuelo del logo al header y misma salida con la onda que baja. Lo propio de la marca es el dibujo (batidor, lettering y flores) y los colores. Clave de sesión `sol-libera:beta1:intro`; se repite con `/sol-libera/?previewLoader=true`. Probada en Chrome headless a 320, 390 y 1440 px y con movimiento reducido: aterrizaje con error de alrededor de 1 px, sin errores de consola y sin repetición al recargar.
+- Las dos cartas volvieron a los filtros de categorías anteriores (se deshizo el botón «Filtros» de mobile).
 - Riesgo: falta probarla en un iPhone y un Android reales (navegadores de Instagram y WhatsApp incluidos).
 
 ## Próximo paso
