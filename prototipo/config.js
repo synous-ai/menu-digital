@@ -108,6 +108,16 @@ const SHOP = {
   // Notes shown in a product's detail, below its description, keyed by product id.
   // The box disclaimer («Las fotos son de una edición anterior») already lives in its description, so none is needed today.
   notes: {},
+  // Brand intro played by intro/gate.js and intro/intro.js: once per browser session, never on #panel.
+  // Replay it with ?previewLoader=true. Set enabled: false to turn it off. Options: docs/brand-intro.md.
+  intro: {
+    key: 'sol-libera:beta1:intro',
+    bg: '#FFFAF6',
+    build: 1500,
+    assets: ['img/intro/capas.webp'],
+    exit: { type: 'tide', duration: 660 },
+    reveal: '.hero, .titles, #cats .cat, #grid .item',
+  },
 }
 
 // Apply the theme before the first paint (skipped when tests load this file in Node).

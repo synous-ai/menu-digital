@@ -1,0 +1,13 @@
+/* Brand intro: engine styles (identical for every brand). The art and its choreography live in marca.css.
+   The overlay only exists while <html> has .intro-on, which intro/gate.js sets before the first paint. */
+.intro{display:none}
+.intro-on .intro{display:block;position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* Nothing scrolls under the intro; the gutter keeps the layout identical when the lock is released */
+.intro-on:not(.intro-leaving){overflow:hidden;scrollbar-gutter:stable}
+@media (pointer:coarse){.intro-on:not(.intro-leaving){scrollbar-width:none}} /* overlay scrollbars flash as the menu renders behind */
+.intro-leaving .intro{pointer-events:none}
+.intro-bg{position:absolute;top:0;right:0;bottom:0;left:0;background:var(--intro-bg,#fff)}
+.intro-stage{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+/* The art waits for its assets: the choreography starts with .intro-play */
+.intro-on:not(.intro-play) .intro-stage{visibility:hidden}
+@media print{.intro{display:none!important}}
