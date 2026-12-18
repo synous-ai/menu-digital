@@ -63,7 +63,7 @@ a.frow:hover{color:var(--teal);text-decoration:underline;text-underline-offset:3
 .sort .pop{right:0;min-width:196px}
 .pop li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;font-size:15px;cursor:pointer;white-space:nowrap}
 .pop li .ic{width:16px;color:var(--teal);opacity:0}.pop li[aria-selected=true]{font-weight:700;background:var(--pale)}.pop li[aria-selected=true] .ic{opacity:1}.pop li.act{background:#e9f6fb}.pop li[aria-disabled=true]{opacity:.38;cursor:default}
-.pad .dd{display:block;margin-bottom:13px}.pad .ddbtn{width:100%;min-height:48px;padding:0 12px;border:1px solid #cddce0;background:#fff;font-weight:400;font-size:16px}.pad .ddv{flex:1;text-align:left}.pad .ddbtn .ic:first-child{color:var(--teal)}.pad .pop{left:0;right:0;transform-origin:top center}
+.pad .dd,.details .dd{display:block;margin-bottom:13px}.pad .ddbtn,.details .ddbtn{width:100%;min-height:48px;padding:0 12px;border:1px solid #cddce0;background:#fff;font-weight:400;font-size:16px}.pad .ddv,.details .ddv{flex:1;text-align:left}.pad .ddbtn .ic:first-child{color:var(--teal)}.pad .pop,.details .pop{left:0;right:0;transform-origin:top center}
 /* Date chips */
 .dates{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 4px;scrollbar-width:none;overscroll-behavior-x:contain}.dates::-webkit-scrollbar{display:none}
 .day{flex:none;width:62px;min-height:64px;border:1px solid #ccdade;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#405965;background:#fff;transition:background .18s,border-color .18s,color .18s,transform .16s}

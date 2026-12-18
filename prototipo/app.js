@@ -111,6 +111,8 @@ function ddPick(d,li){
  const v=li.dataset.v;ddSet(d,v);ddToggle(d,false,true)
  if(d.dataset.dd==='sort'){order=v;showGrid()}
  else if(d.dataset.dd==='time'){pick.time=v;const c=$('#cerr');if(c)c.hidden=true}
+ else if(d.dataset.dd==='variant')product(+v)
+ else if(d.dataset.dd.startsWith('opt')){d.nextElementSibling.value=li.firstChild.textContent;const c=$('#oerr');if(c)c.hidden=true}
 }
 document.addEventListener('keydown',e=>{
  const d=e.target.closest?.('.dd');if(!d)return
@@ -132,14 +134,16 @@ function product(n){
  show(`<div class="detail"><div class="poster">${picture(p)}</div><form class="details" id="detail"><div class="row eyebrow">${p.category}${p.format&&!variants?' · '+p.format:''}</div><h2 id="title">${p.title}</h2>
  <div class="bigprice">${money(p.price)}</div>${p.order?`<span class="tag">${icon('Clock3')}Solo por encargo</span>`:''}
  ${p.desc?`<p class="desc">${txt(p.desc)}</p>`:''}
- ${variants?`<label><span class="label">Presentación</span><select id="variant" class="pick">${variants.map(i=>`<option value="${i}" ${i===n?'selected':''}>${vname(i)} · ${money(products[i].price)}</option>`).join('')}</select></label>`:''}
- ${p.options.map(([name,opts],j)=>`<label><span class="label">${name}</span><select required class="pick" name="opt${j}"><option value="">Elegí una opción</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select></label>`).join('')}
+ ${variants?`<div class="field"><span class="label">Presentación</span>${ddHTML('variant','Presentación',variants.map(i=>({v:String(i),t:vname(i)+' · '+money(products[i].price)})),String(n))}</div>`:''}
+ ${p.options.map(([name,opts],j)=>`<div class="field"><span class="label">${txt(name)}</span>${ddHTML('opt'+j,name,opts.map((o,k)=>({v:String(k),t:o})),'')}<input type="hidden" name="opt${j}" value=""></div>`).join('')}${p.options.length?'<p class="cerr" id="oerr" role="alert" hidden></p>':''}
  ${p.n===27?'<small>Variedades de alfajores sujetas a disponibilidad.</small>':''}
  ${p.hidden?'<div class="note">Esta presentación está pausada.</div>':''}<div class="row"><div id="qty">${step(qty)}</div><button class="pill buy" type="submit" ${p.hidden?"disabled":""}>${p.hidden?'Pausado':p.price?'Agregar al pedido':'Sumar consulta'}</button></div></form></div>`)
- if(variants)$('#variant').onchange=e=>product(+e.target.value)
  $('#detail').onsubmit=e=>{
   e.preventDefault()
-  if(p.hidden)return; const f=new FormData(e.target), opt=p.options.map(([label],i)=>label+' · '+f.get('opt'+i))
+  if(p.hidden)return
+  const miss=p.options.findIndex((_,i)=>!e.target.elements['opt'+i].value)
+  if(miss>=0){const c=$('#oerr');c.textContent='Elegí una opción de «'+p.options[miss][0]+'».';c.hidden=false;e.target.querySelector('[data-dd=opt'+miss+'] .ddbtn').focus();return}
+  const f=new FormData(e.target), opt=p.options.map(([label],i)=>label+' · '+f.get('opt'+i))
   const prev=bag.find(l=>l.n===n&&JSON.stringify(l.opt)===JSON.stringify(opt))
   if(prev){if(prev.qty+qty>99){$('#qty').setAttribute('title','Máximo de 99 unidades');$('#detail .buy').textContent='Máximo 99 en total';return}prev.qty+=qty}else bag.push({n,qty,opt})
   updateCart();dlg.close();notice(p.title+' · agregado al pedido')
