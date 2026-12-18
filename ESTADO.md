@@ -117,6 +117,16 @@ Base descartable: `$env:DATA_DIR="C:\ruta\temporal"` antes de la semilla y de `n
 - `producto/docs/eleva/04-instructivo-cielo.md`.
 - Fuentes y licencias: DM Sans y Poppins (SIL OFL, en `producto/public/fonts`) e íconos Lucide (ISC, `src/eleva/ui/LUCIDE-LICENSE.txt`). Fotos de Etiopía: solo locales, sin subir a ningún repositorio.
 
+## Carta estática `prototipo/`: intro de marca (18/12/2026, sin commit)
+
+- Animación de entrada «Amanecer en la orilla»: el ícono se dibuja en trazos SVG (cuenco, olas, cresta), el sol sale detrás de las olas, aparecen los rayos y la palabra; después el ícono y la palabra vuelan al logo del header mientras la marea baja y la carta aparece de arriba abajo. Unos 2,2 s.
+- Archivos: `prototipo/intro/` (`gate.js`, `intro.js` e `intro.css` son genéricos e idénticos a los de Sol Libera; `marca.css` es de Etiopía; y la guía para adaptarla a otro cliente quedó en `docs/brand-intro.md`, fuera de lo publicado) y `prototipo/index.html` (precarga de Poppins, config `window.INTRO`, el markup `#intro` y los dos scripts).
+- Una vez por sesión del navegador (`sessionStorage`, clave `etio:v1:intro`); nunca en `#panel`; `?previewLoader=true` la repite. Un toque la saltea. Con movimiento reducido solo hay un fundido.
+- Pruebas (en esta PC, Chrome headless): fotogramas a 320, 360, 390, 768, 844 × 390 y 1440 px; aterrizaje en el header con error menor a 1 px; sin repetición al recargar; nada en `#panel`; red lenta (Slow 3G + CPU ×4) y salto con toque; sin errores de consola; frame más largo 50 ms con CPU ×6. `npm test` 7/7.
+- Probarla: `python -m http.server 4175 --bind 127.0.0.1 -d prototipo` y abrir `http://127.0.0.1:4175/?previewLoader=true` (`npm run dev` sirve `demo/`, no `prototipo/`).
+- También sin commit: `prototipo/` volvió a los filtros de categorías anteriores (se deshizo el botón «Filtros» de mobile). Producción sigue mostrando el botón hasta el próximo push.
+- Riesgo: falta probarla en un iPhone y un Android reales (navegadores de Instagram y WhatsApp incluidos).
+
 ## Próximo paso
 
 Fase 3 · Consola de Cielo: alta de negocio desde la interfaz, enlace de muestra revocable y con vencimiento (`preview_links`), invitación de un solo uso para el titular (`invitations`) y prueba de navegador automatizada con dos contextos. Antes de empezar, confirmar en un celular real el guardado desde «Cambiar precio».

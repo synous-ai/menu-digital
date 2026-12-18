@@ -1,0 +1,48 @@
+/* Etiopía brand intro: "sunrise on the shore".
+   The icon is redrawn as SVG strokes over the logo's own geometry (viewBox in the 420x420 logo's units), so it
+   lands exactly on the header mark. Timeline after play (ms): bowl 60-560 · waves 100-620 · crest 420-800 ·
+   the sun rises from behind the waves 560-1100 · rays 900-1230 · the word rises 900-1300 · hand-over at 1400,
+   while the tide draws back down the screen (config: window.INTRO in index.html).
+   Under prefers-reduced-motion main.css drops every animation, so the full logo simply shows, then fades. */
+.intro{--intro-bg:#fffefa}
+
+/* The tide: a wavy edge riding on top of the backdrop, hidden above the screen until the backdrop leaves. */
+.tide-edge{position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:clamp(48px,7vh,80px);display:block;overflow:visible}
+.tide-band{fill:#def3fa}
+.tide-body{fill:#fffefa}
+.tide-line{fill:none;stroke:#a6dcee;stroke-width:2;vector-effect:non-scaling-stroke}
+
+.eti-lockup{--icon-h:clamp(110px,min(32vw,24vh),176px);display:flex;flex-direction:column;align-items:center;gap:calc(var(--icon-h) * .05);margin-bottom:6vh}
+.eti-icon{display:block;height:var(--icon-h);width:calc(var(--icon-h) * 171 / 234);overflow:visible;fill:none;stroke:#97cade;stroke-width:8.4;stroke-linecap:round;stroke-linejoin:round}
+.eti-word{display:block;overflow:hidden;padding:0 .12em .1em;font:700 calc(var(--icon-h) * .276)/1.16 Pop,Arial,sans-serif;color:#1b333a;letter-spacing:-.047em}
+.eti-word>span{display:block}
+.intro-leaving .eti-word{overflow:visible}
+
+/* Strokes draw from their start point: the dash slides in from before the path. */
+.intro-play .eti-icon .ln{stroke-dasharray:var(--l) 2000px;animation:eti-draw 420ms cubic-bezier(0.37,0,0.63,1) both}
+.intro-play .eti-icon .bowl{animation-duration:500ms;animation-delay:60ms}
+.intro-play .eti-icon .wave-c{animation-delay:100ms}
+.intro-play .eti-icon .wave-b{animation-delay:150ms}
+.intro-play .eti-icon .wave-a{animation-delay:200ms}
+.intro-play .eti-icon .crest{animation-duration:380ms;animation-delay:420ms}
+.intro-play .eti-icon .ray{animation-duration:280ms;animation-timing-function:cubic-bezier(0.23,1,0.32,1)}
+.intro-play .eti-icon .ray-c{animation-delay:900ms}
+.intro-play .eti-icon .ray-l,.intro-play .eti-icon .ray-r{animation-delay:950ms}
+/* Once the waves are there, the sun rises from behind them (a clip at the horizon), slowing as it settles. */
+.intro-play .eti-icon .sun{animation:eti-rise 540ms cubic-bezier(0.23,1,0.32,1) 560ms both}
+.intro-play .eti-word>span{animation:eti-word 400ms cubic-bezier(0.23,1,0.32,1) 900ms both}
+
+@keyframes eti-draw{
+  from{stroke-dashoffset:calc(var(--l) + 10px);opacity:0}
+  8%{opacity:1}
+  to{stroke-dashoffset:0;opacity:1}
+}
+@keyframes eti-rise{
+  from{opacity:0;transform:translateY(92px)}
+  35%{opacity:1}
+  to{opacity:1;transform:none}
+}
+@keyframes eti-word{
+  from{opacity:0;transform:translateY(105%)}
+  to{opacity:1;transform:none}
+}
