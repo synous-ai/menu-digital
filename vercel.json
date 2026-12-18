@@ -9,6 +9,11 @@
       "source": "/sol-libera",
       "destination": "/sol-libera/",
       "permanent": false
+    },
+    {
+      "source": "/etiopia/",
+      "destination": "/etiopia",
+      "permanent": false
     }
   ],
   "rewrites": [
