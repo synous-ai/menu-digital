@@ -81,6 +81,7 @@ function show(html,sm=false){
  dlg.className=sm?'sheet':''
  dlg.innerHTML=closeBtn+html
  if(!dlg.open)dlg.showModal()
+ dlg.focus({preventScroll:true})
  dlg.scrollTop=0
 }
 // Custom dropdown (button + listbox popover), used by the sort control and the pickup time
